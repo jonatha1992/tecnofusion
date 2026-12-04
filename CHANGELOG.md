@@ -1,5 +1,10 @@
 # Changelog — tecnofusion.dev
 
+## [1.1.2] - 2026-12-04
+
+### Fixed
+- Actualiza el celular de contacto a +54 9 11 3251-6970 y los enlaces de WhatsApp a wa.me/5491132516970.
+
 ## [1.1.1] - 2026-11-20
 
 ### Fixed

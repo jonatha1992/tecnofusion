@@ -1,5 +1,8 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Versión 1.1.2 — 2026-12-04
+- Celular actualizado a +54 9 11 3251-6970. Publicación por el desplegador de Control Apps tras promover dev → test → main.
+
 > Estado vivo del proyecto. Lee este archivo al empezar cada sesión y actualízalo antes de terminar.
 > Última actualización: 2026-11-19 — Rediseño completo 'The well-kept board' (Tablero Editorial & Muro Asimétrico) en rama `dev`.
 
