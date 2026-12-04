@@ -1,5 +1,13 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Catálogo estático desde Control Apps — 2026-12-04
+- `prebuild` ejecuta `scripts/sync-projects.mjs`: GET a `CONTROL_APPS_PUBLIC_URL/v1/projects?destino=tecnofusion&idioma=es`, paginación completa, contrato validado y timeout global de 5 s. Si falta la URL o falla red/HTTP/JSON/contrato, avisa y conserva el snapshot sin romper el build.
+- `src/data/projects.json`: 28 fichas contrastadas con la fuente de Control Apps y GET público Firestore REST; orden histórico por fecha con milisegundos. Textos, tecnologías, demo y repositorio vienen del snapshot; dos valores históricos de demo que no eran URL quedan vacíos, no se convierten en enlaces relativos.
+- `src/services/publicProjects.js` adapta el catálogo sin solicitudes de proyectos en el navegador. Reutiliza `resolveProjectImage` y portadas existentes; preserva estados y README en `presentation`. La ficha usa descripción larga cuando la API la entrega.
+- `Projects.jsx` elimina efectos de carga, spinner de catálogo y fallback parcial de seis fichas. CRUD administrativo, formularios y autenticación siguen intactos en `projectService.js`.
+- Tests con fetch simulado: paginación ES/EN, atomicidad, contrato, URLs, error HTTP/red/JSON y timeout; pruebas de fidelidad de las 28 fichas. Ejecutar `npm test` (Node Test Runner).
+- `.vscode/launch.json`, `tasks.json` y `settings.json` ya existían y se conservan.
+
 ## Versión 1.1.3 — 2026-12-04
 - Restaura el logo (`/logo-header.png`) en el encabezado. Publicación por el desplegador de Control Apps tras promover dev → test → main.
 
@@ -32,7 +40,7 @@ E:/tecnofusion/
 │   │   ├── Header.jsx          # Barra editorial compacta + acceso admin
 │   │   ├── Layout.jsx          # Contenedor general + footer de celdas ('The mark, built large')
 │   │   ├── Hero.jsx            # Tablero de primera pantalla ('The well-kept board', sin carrusel ni video)
-│   │   ├── Projects.jsx        # Muro asimétrico de sistemas en producción (Firestore + fallback local)
+│   │   ├── Projects.jsx        # Muro asimétrico de sistemas en producción (snapshot Control Apps)
 │   │   ├── Servicios.jsx       # Capacidades Full-Stack, IA, SaaS y Datos ('Lead line' + 'Statement cell')
 │   │   ├── Contact.jsx         # Celda de acción conectada a WhatsApp, Google Sheets y Navi AI
 │   │   ├── CustomerAssistant.jsx # Asistente Navi AI con puente localStorage hacia Contact
@@ -55,7 +63,7 @@ E:/tecnofusion/
 | Módulo / Feature | Estado | Notas |
 |---|---|---|
 | Tablero Hero ('The well-kept board') | ✅ Listo | Grilla 12 cols, sin `react-slick` ni video pesado, especímenes SVG reales |
-| Muro Asimétrico de Proyectos | ✅ Listo | Carga Firestore + fallback local resiliente, modales de ficha y README |
+| Muro Asimétrico de Proyectos | ✅ Listo | Snapshot Control Apps resiliente, sin Firestore público runtime, modales de ficha y README |
 | Sección Servicios (Full-Stack, IA, SaaS) | ✅ Listo | Sin CCTV, sin emojis, sin fotos genéricas de Unsplash |
 | Contacto + Puente Navi AI | ✅ Listo | Envío a WhatsApp + Google Sheets + autocompletado desde el chat |
 | Panel Admin (`/admin/dashboard`) | ✅ Listo | CRUD de proyectos protegido con Firebase Auth |

@@ -46,7 +46,7 @@ export default function ProjectDetailsModal({ isOpen, onClose, project, onOpenRe
                                     </div>
                                     {project.technologies && <ul className="flex flex-wrap gap-x-4 gap-y-2 mt-3 font-mono text-xs tracking-[0.04em] text-[#1C1C1C]">{normalizeTechList(project.technologies).map((tech) => <li key={tech} className="inline-flex items-center gap-1.5"><TechIcon name={tech} size={16} />{tech}</li>)}</ul>}
                                 </div>
-                                <div className="text-[#45433E] leading-relaxed"><p className="whitespace-pre-line">{project.description}</p></div>
+                                <div className="text-[#45433E] leading-relaxed"><p className="whitespace-pre-line">{project.longDescription || project.description}</p></div>
                             </div>
                         </div>
                         <div className="p-6 md:p-8 bg-[#DFDCD2] border-t border-[#1C1C1C]/15">

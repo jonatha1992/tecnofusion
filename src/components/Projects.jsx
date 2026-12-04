@@ -1,45 +1,21 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import LoadingSpinner from "./common/LoadingSpinner";
 
-import { getAllProjects } from "../services/projectService";
+import { mapPublicProjects } from "../services/publicProjects";
+import snapshot from "../data/projects.json";
+
+
 import ReadmeModal from "./modals/ReadmeModal";
 import ProjectDetailsModal from "./modals/ProjectDetailsModal";
 import TechIcon from "./common/TechIcon";
 import { buildCategoryFilters, filterByCategory, normalizeTechList } from "../data/techCatalog";
 import { coverImageProps } from "../data/projectCovers";
+const projects = mapPublicProjects(snapshot);
 const SPAN_CLASSES = ['md:col-span-7', 'md:col-span-5', 'md:col-span-4', 'md:col-span-4', 'md:col-span-4'];
 
-const fallbackProjects = [
-  { title: "PayAlert — SaaS Gestión de Flujo de Caja", description: "Plataforma SaaS para gestionar flujo de caja, alertas y operaciones financieras.", image: "/assets/projects/payalert-saas-gestion-de-flujo-de-caja.svg", status: "Producción", technologies: ["React", "Firebase", "SaaS"], githubLink: "https://github.com/jonatha1992/payalert" },
-  { title: "Sentinel Compliance Engine — Corvux AML Dashboard", description: "Motor de compliance y dashboard AML para analizar operaciones y facilitar auditorías.", image: "/assets/projects/sentinel-compliance-engine-corvux-aml-dashboard.svg", status: "Producción", technologies: ["Python", "ML", "Compliance"], githubLink: "https://github.com/jonatha1992/dashboard_transacciones_universeales" },
-  { title: "SpinPredictor — Análisis Estadístico & ML", description: "Análisis estadístico y modelos de machine learning aplicados a datos de roulette.", image: "/assets/projects/spin-predictor.svg", status: "Producción", technologies: ["Python", "Machine Learning", "Análisis de datos"], previewLink: "https://spinpredictor.site/", githubLink: "https://github.com/jonatha1992/spinpredictor2" },
-  { title: "AudioText — Transcriptor y Traductor con IA", description: "Transcripción y traducción de audio mediante herramientas de inteligencia artificial.", image: "/assets/projects/audiotext-transcriptor-y-traductor-de-audio.svg", status: "Producción", technologies: ["IA", "Audio", "Python"], previewLink: "https://drive.google.com/drive/folders/1xQjfPNuMF6r0xZRcek96iU9X9TViqP21?usp=sharing", githubLink: "https://github.com/jonatha1992/Auditext" },
-  { title: "Sistema de Gestión Financiera", description: "Sistema para organizar información financiera y apoyar el seguimiento operativo.", image: "/assets/projects/expenses-tracker.svg", status: "Producción", technologies: ["React", "Finanzas", "Firebase"] },
-  { title: "Automatización de Reportes Operativos", description: "Automatización de reportes y consolidación de información para equipos operativos.", image: "/assets/projects/automatizacion-reportes.svg", status: "Producción", technologies: ["Python", "Automatización", "Datos"] },
-];
-
 function Projects({ title, id, children }) {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("todas");
-  const categories = useMemo(() => buildCategoryFilters(projects), [projects]);
-
-  useEffect(() => {
-    loadProjects();
-  }, []);
-
-  const loadProjects = async () => {
-    try {
-      setLoading(true);
-      const data = await getAllProjects();
-      setProjects(Array.isArray(data) && data.length ? data : fallbackProjects);
-    } catch (error) {
-      console.error("Error al cargar proyectos; se muestra el catálogo local.", error);
-      setProjects(fallbackProjects);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const categories = useMemo(() => buildCategoryFilters(projects), []);
 
   const [selectedReadme, setSelectedReadme] = useState(null);
   const [selectedProjectTitle, setSelectedProjectTitle] = useState("");
@@ -97,11 +73,7 @@ function Projects({ title, id, children }) {
           </div>
         </div>
 
-        {loading ? (
-          <div className="flex justify-center items-center min-h-[320px]">
-            <LoadingSpinner />
-          </div>
-        ) : projects.length === 0 ? (
+        {projects.length === 0 ? (
           <div className="text-center py-16 bg-[#DFDCD2] rounded-[6px] border border-[#1C1C1C]/15">
             <p className="text-[#1C1C1C] text-lg font-medium">No hay proyectos disponibles</p>
             <p className="text-[#57554F] mt-1 text-sm">Los proyectos aparecerán aquí cuando los agregues desde el panel de administración.</p>
