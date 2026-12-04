@@ -29,7 +29,7 @@ function Header() {
         <header className="fixed top-0 left-0 right-0 z-[1201] border-b border-[#1C1C1C]/15 bg-[#F2EFE9]/95">
             <nav className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-3 px-4 md:px-6">
                 <a href="#hero" className="flex shrink-0 items-center gap-2.5 no-underline">
-                    <span className="rounded-[6px] bg-[#1C1C1C] px-2.5 py-1 text-sm font-semibold tracking-[-0.03em] text-[#F2EFE9]">TF</span>
+                    <img src="/logo-header.png" alt="" width="36" height="36" className="h-9 w-9 object-contain" />
                     <span className="text-base font-semibold tracking-[-0.03em] text-[#1C1C1C]">tecnofusion.dev</span>
                     <span className="h-2 w-2 rounded-full bg-[#8FA68E]" aria-label="En línea" />
                 </a>
