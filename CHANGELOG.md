@@ -1,5 +1,10 @@
 # Changelog — tecnofusion.dev
 
+## [1.1.3] - 2026-12-04
+
+### Fixed
+- Restaura el logo (`/logo-header.png`) en el encabezado reemplazando el recuadro de texto `TF`.
+
 ## [1.1.2] - 2026-12-04
 
 ### Fixed

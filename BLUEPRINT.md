@@ -1,5 +1,8 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Versión 1.1.3 — 2026-12-04
+- Restaura el logo (`/logo-header.png`) en el encabezado. Publicación por el desplegador de Control Apps tras promover dev → test → main.
+
 ## Versión 1.1.2 — 2026-12-04
 - Celular actualizado a +54 9 11 3251-6970. Publicación por el desplegador de Control Apps tras promover dev → test → main.
 
