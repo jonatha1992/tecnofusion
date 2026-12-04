@@ -63,7 +63,7 @@ function Contact({ id, title }) {
     }, []);
 
     const handleWhatsAppClick = () => {
-        const phoneNumber = "5491159910666";
+        const phoneNumber = "5491132516970";
         const message = "¡Hola! Me interesa conocer más sobre los servicios de tecnofusion.dev";
         const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank');
@@ -89,7 +89,7 @@ function Contact({ id, title }) {
         const isValid = validateForm();
         if (!isValid) return;
 
-        const phoneNumber = "5491159910666";
+        const phoneNumber = "5491132516970";
         const summary = [
             `Soy ${form.name.trim() || "un cliente"}.`,
             form.email.trim() ? `Email: ${form.email.trim()}.` : "",

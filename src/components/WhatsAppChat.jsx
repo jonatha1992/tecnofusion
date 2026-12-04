@@ -36,7 +36,7 @@ function WhatsAppChat() {
 
     const intro = name ? `Hola, soy ${name}. ` : "Hola. ";
     const fullMessage = `${intro}${message.trim()}\n\n${metaLine}`;
-    window.open(`https://wa.me/5491159910666?text=${encodeURIComponent(fullMessage)}`, "_blank");
+    window.open(`https://wa.me/5491132516970?text=${encodeURIComponent(fullMessage)}`, "_blank");
     setMessage("");
   };
 
