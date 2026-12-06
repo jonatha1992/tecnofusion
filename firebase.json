@@ -63,6 +63,19 @@
               "value": "max-age=31536000"
             }
           ]
+        },
+        {
+          "source": "/version.json",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
         }
       ]
     },
@@ -87,6 +100,19 @@
             {
               "key": "Referrer-Policy",
               "value": "no-referrer"
+            }
+          ]
+        },
+        {
+          "source": "/version.json",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
             }
           ]
         }
