@@ -32,11 +32,11 @@ export default function ProjectDetailsModal({ isOpen, onClose, project, onOpenRe
                     <button onClick={onClose} aria-label="Cerrar" className="absolute top-4 right-4 z-20 p-2 bg-[#DFDCD2] hover:bg-[#1C1C1C] hover:text-[#F2EFE9] text-[#1C1C1C] rounded-[6px] transition-colors">
                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
-                    <div className="w-full md:w-1/2 h-48 md:h-auto relative bg-[#DFDCD2]">
+                    <div className="project-window w-full md:w-1/2 h-48 md:h-auto shrink-0 overflow-hidden relative bg-[#DFDCD2]">
                         {!imageLoaded && <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#DFDCD2]"><LoadingSpinner /></div>}
                         <img src={project.image} {...coverImageProps(project.image)} sizes="(min-width: 768px) 512px, 100vw" alt={project.title} decoding="async" onLoad={() => setImageLoaded(true)} className={`w-full h-full object-cover object-top transition-opacity duration-500 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`} />
                     </div>
-                    <div className="w-full md:w-1/2 flex flex-col h-full bg-[#F2EFE9] text-[#1C1C1C]">
+                    <div className="w-full md:w-1/2 flex flex-col min-h-0 bg-[#F2EFE9] text-[#1C1C1C]">
                         <div className="flex-1 overflow-y-auto p-6 md:p-8">
                             <div className="flex flex-col gap-5">
                                 <div className="pr-8">

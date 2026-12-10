@@ -116,7 +116,7 @@ function ProjectCard({ title, description, image, githubLink, previewLink, techn
   const techArray = normalizeTechList(technologies);
   return (
     <article onClick={onOpenDetails} className="group bg-[#FFFFFF] border border-[#1C1C1C]/15 rounded-[6px] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#1C1C1C] h-full cursor-pointer">
-      <div className="relative overflow-hidden h-52 md:h-60 bg-[#DFDCD2]">
+      <div className="project-window relative overflow-hidden h-52 md:h-60 bg-[#DFDCD2]">
         {!imageLoaded && <div className="absolute inset-0 flex items-center justify-center bg-[#DFDCD2]"><LoadingSpinner /></div>}
         <img src={image} {...coverImageProps(image)} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" alt={title} loading="lazy" decoding="async" onLoad={() => setImageLoaded(true)} className="w-full h-full object-cover object-top block" />
       </div>
