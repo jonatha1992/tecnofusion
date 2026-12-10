@@ -37,6 +37,34 @@
   }
 }
 
+/* Shared browser chrome stays outside the responsive image. */
+.project-window {
+  padding-top: 24px;
+  border: 1px solid rgb(28 28 28 / 12%);
+}
+.project-window::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  background: #F2EFE9;
+  border-bottom: 1px solid rgb(28 28 28 / 12%);
+  z-index: 12;
+}
+.project-window::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #57554F;
+  box-shadow: 8px 0 #57554F, 16px 0 #57554F;
+  z-index: 13;
+}
+.project-window > div { top: 24px; }
+
 .font-outfit, .font-display { font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif; }
 .font-mono { font-family: 'JetBrains Mono', monospace; }
 .text-gradient, .text-gradient-animated {
