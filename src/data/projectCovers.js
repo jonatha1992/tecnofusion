@@ -25,6 +25,11 @@ export const projectScreens = new Set([
   'tutor-mate',
 ])
 
+// Fichas renombradas que reusan la captura del nombre anterior.
+export const screenAliases = {
+  'un-pais-mejor': 'entre-lineas',
+}
+
 export const projectCovers = {
   'aesfron-plataforma-educativa': '/assets/projects/aesfron-plataforma-educativa.svg',
   'api-de-logistica-integracion-envia-com': '/assets/projects/api-de-logistica-integracion-envia-com.svg',
@@ -68,7 +73,7 @@ export function toProjectSlug(title) {
  * @returns {string}
  */
 export function resolveProjectImage(title, remoteImage) {
-  const slug = toProjectSlug(title)
+  const slug = screenAliases[toProjectSlug(title)] || toProjectSlug(title)
   if (projectScreens.has(slug)) return `/assets/projects/screens/${slug}.webp`
   return projectCovers[slug] || remoteImage || ''
 }
