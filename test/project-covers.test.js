@@ -37,3 +37,7 @@ test("Showroom Isabella resuelve a su captura real", () => {
   assert.equal(resolveProjectImage("Showroom Isabella — Tienda de Ropa Online"), "/assets/projects/screens/showroom-isabella-tienda-de-ropa-online.webp");
   assert.ok(existsSync("public/assets/projects/screens/showroom-isabella-tienda-de-ropa-online-600.webp"));
 });
+
+test("Un País Mejor reusa la captura de Entre Líneas", () => {
+  assert.equal(resolveProjectImage("Un País Mejor"), "/assets/projects/screens/entre-lineas.webp")
+})
