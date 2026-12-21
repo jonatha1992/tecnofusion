@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const { createRateLimiter } = require("./rate-limit");
 
 const ALLOWED_ORIGINS = new Set([
   "https://portfolio-correa-jonathan.web.app",
@@ -117,7 +118,14 @@ function normalizeTechnologies(raw) {
   return result;
 }
 
-function createAddProjectHandler({ getDb, getStorage, logger, getApiKey, getFieldValue }) {
+function createAddProjectHandler({
+  getDb,
+  getStorage,
+  logger,
+  getApiKey,
+  getFieldValue,
+  rateLimiter = createRateLimiter({ windowMs: 60_000, max: 10 }),
+}) {
   return async (req, res) => {
     res.vary("Origin");
     const origin = req.get("Origin");
@@ -129,6 +137,14 @@ function createAddProjectHandler({ getDb, getStorage, logger, getApiKey, getFiel
 
     if (req.method === "OPTIONS") {
       return res.status(204).send("");
+    }
+
+    if (rateLimiter) {
+      const limitResult = rateLimiter.check(req);
+      if (!limitResult.allowed) {
+        res.set("Retry-After", String(limitResult.retryAfterSeconds));
+        return res.status(429).json({ success: false, error: "Too many requests." });
+      }
     }
 
     if (req.method !== "POST" && req.method !== "PATCH") {

@@ -1,5 +1,10 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Seguridad web (tarea 38644) — 2026-12-21
+- `firebase.json` hosting[0]: CSP + HSTS + XFO + nosniff + Referrer-Policy (verificado local: 0 violaciones CSP en / y /admin).
+- `functions/rate-limit.js`: límite por IP inyectable en getProjects/addProject; tests en `functions/test/rate-limit.test.js`.
+- Pendiente: reglas Firestore/Storage solo admin (falta definir email/UID o claim admin). Nada desplegado.
+
 ## Catálogo estático desde Control Apps — 2026-12-04
 - `prebuild` ejecuta `scripts/sync-projects.mjs`: GET a `CONTROL_APPS_PUBLIC_URL/v1/projects?destino=tecnofusion&idioma=es`, paginación completa, contrato validado y timeout global de 5 s. Si falta la URL o falla red/HTTP/JSON/contrato, avisa y conserva el snapshot sin romper el build.
 - `src/data/projects.json`: 28 fichas contrastadas con la fuente de Control Apps y GET público Firestore REST; orden histórico por fecha con milisegundos. Textos, tecnologías, demo y repositorio vienen del snapshot; dos valores históricos de demo que no eran URL quedan vacíos, no se convierten en enlaces relativos.

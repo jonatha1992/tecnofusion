@@ -1,5 +1,11 @@
 # Changelog — tecnofusion.dev
 
+## [Unreleased]
+
+### Security
+- Hosting de producción (`tecnofusion-dev`): cabeceras CSP, HSTS, X-Frame-Options DENY, nosniff y Referrer-Policy.
+- Cloud Functions `getProjects` (60/min) y `addProject` (10/min): límite de pedidos por IP en memoria, responde 429 con Retry-After.
+
 ## [1.1.3] - 2026-12-04
 
 ### Fixed
