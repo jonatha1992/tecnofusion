@@ -5,6 +5,7 @@ import {
   onAuthStateChanged,
 } from "firebase/auth";
 import { auth } from "../firebase";
+import { isAdminByEmail } from "../constants/admin";
 
 const AuthContext = createContext({});
 
@@ -19,14 +20,31 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!auth) {
       setLoading(false);
       return;
     }
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (!nextUser) {
+        setIsAdmin(false);
+        setLoading(false);
+        return;
+      }
+      if (isAdminByEmail(nextUser)) {
+        setIsAdmin(true);
+        setLoading(false);
+        return;
+      }
+      try {
+        const token = await nextUser.getIdTokenResult();
+        setIsAdmin(token.claims?.admin === true);
+      } catch {
+        setIsAdmin(false);
+      }
       setLoading(false);
     });
 
@@ -49,6 +67,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     loading,
+    isAdmin,
     login,
     logout,
   };

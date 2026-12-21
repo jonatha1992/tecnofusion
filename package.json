@@ -10,6 +10,7 @@
         "build": "vite build && node scripts/write-version.mjs",
         "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
         "test": "node --test test/*.test.js",
+        "test:emulator": "firebase emulators:exec --only firestore --project demo-tecnofusion \"node --test test/emulator/firestore-rules.test.js\"",
         "preview": "vite preview"
     },
     "dependencies": {
@@ -40,6 +41,7 @@
         "yup": "^1.4.0"
     },
     "devDependencies": {
+        "@firebase/rules-unit-testing": "^3.0.4",
         "@tailwindcss/postcss": "^4.3.3",
         "@types/react": "^18.3.3",
         "@types/react-dom": "^18.3.0",

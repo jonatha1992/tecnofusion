@@ -3,7 +3,10 @@
 ## Seguridad web (tarea 38644) — 2026-12-21
 - `firebase.json` hosting[0]: CSP + HSTS + XFO + nosniff + Referrer-Policy (verificado local: 0 violaciones CSP en / y /admin).
 - `functions/rate-limit.js`: límite por IP inyectable en getProjects/addProject; tests en `functions/test/rate-limit.test.js`.
-- Pendiente: reglas Firestore/Storage solo admin (falta definir email/UID o claim admin). Nada desplegado.
+- Reglas Firestore (`firestore.rules`) y Storage (`storage.rules`): `isAdmin()` exige `request.auth != null`, `email_verified == true` y correo `tecnofusion.it@gmail.com` o claim `admin == true`. Firestore aplica `isAdmin()` en create/update/delete de `projects/{projectId}` conservando validaciones de `title`/`category`/`status`; Storage en write/delete de `projects/{projectId}/{fileName}` conservando límite 10MB y contentType. Lectura pública y denegación comodín se mantienen.
+- Frontend: `src/constants/admin.js` exporta `ADMIN_EMAIL` e `isAdminByEmail`; `AuthContext` expone `isAdmin` (correo admin verificado o claim `admin` del ID token); `PrivateRoute` bloquea `/admin` si `!isAdmin` y `Header` muestra «Gestión» solo a admin.
+- Tests: `test/rules-admin.test.js` (estático + `isAdminByEmail`) en `npm test`; `test/emulator/firestore-rules.test.js` (7 casos reales con emulador Firestore + `@firebase/rules-unit-testing`) vía `npm run test:emulator`. Storage no tiene emulador probado (escenario sin red/caché); queda cubierto por test estático.
+- Commit en `dev` (tarea 38894). Nada quedó desplegado: las reglas de producción siguen con el `email_verified` solo; falta `firebase deploy --only firestore:rules,storage` (pendiente en Control Apps).
 
 ## Catálogo estático desde Control Apps — 2026-12-04
 - `prebuild` ejecuta `scripts/sync-projects.mjs`: GET a `CONTROL_APPS_PUBLIC_URL/v1/projects?destino=tecnofusion&idioma=es`, paginación completa, contrato validado y timeout global de 5 s. Si falta la URL o falla red/HTTP/JSON/contrato, avisa y conserva el snapshot sin romper el build.
