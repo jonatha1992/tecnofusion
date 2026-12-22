@@ -2,7 +2,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 function PrivateRoute({ children }) {
-  const { user, loading } = useAuth();
+  const { isAdmin, loading } = useAuth();
 
   if (loading) {
     return (
@@ -15,7 +15,7 @@ function PrivateRoute({ children }) {
     );
   }
 
-  if (!user) {
+  if (!isAdmin) {
     return <Navigate to="/" replace />;
   }
 

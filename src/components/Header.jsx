@@ -14,7 +14,7 @@ const navItems = [
 function Header() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openLoginModal, setOpenLoginModal] = useState(false);
-    const { user, logout } = useAuth();
+    const { user, isAdmin, logout } = useAuth();
     const navigate = useNavigate();
     const handleLogout = async () => { await logout(); };
     const handleNavClick = (event, href, isRoute = false) => {
@@ -35,7 +35,7 @@ function Header() {
                 </a>
                 <div className="hidden items-center gap-1 md:flex">
                     {navItems.map((item) => <a key={item.href} href={item.href} onClick={(event) => handleNavClick(event, item.href)} className="rounded-[6px] px-3 py-2 text-sm text-[#1C1C1C] transition-colors hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">{item.label}</a>)}
-                    {user && <button onClick={() => navigate("/admin/dashboard")} className="rounded-[6px] px-3 py-2 text-sm text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">Gestión</button>}
+                    {isAdmin && <button onClick={() => navigate("/admin/dashboard")} className="rounded-[6px] px-3 py-2 text-sm text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">Gestión</button>}
                 </div>
                 <div className="flex items-center gap-2">
                     {user && <span className="hidden items-center gap-1.5 text-sm sm:flex"><HiUserCircle className="h-5 w-5" />{user.email}</span>}
@@ -47,7 +47,7 @@ function Header() {
             </nav>
             {mobileMenuOpen && <div className="absolute left-0 right-0 top-full border-b border-[#1C1C1C]/15 bg-[#F2EFE9] p-2 md:hidden">
                 {navItems.map((item) => <a key={item.href} href={item.href} onClick={(event) => handleNavClick(event, item.href)} className="block rounded-[6px] px-4 py-3 text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">{item.label}</a>)}
-                {user && <button onClick={(event) => handleNavClick(event, "/admin/dashboard", true)} className="w-full rounded-[6px] px-4 py-3 text-left">Gestión</button>}
+                {isAdmin && <button onClick={(event) => handleNavClick(event, "/admin/dashboard", true)} className="w-full rounded-[6px] px-4 py-3 text-left">Gestión</button>}
             </div>}
             <LoginModal open={openLoginModal} onClose={() => setOpenLoginModal(false)} />
         </header>

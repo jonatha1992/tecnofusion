@@ -3,26 +3,30 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (request.auth.token.get('email', '') == 'tecnofusion.it@gmail.com'
+            || request.auth.token.get('admin', false) == true);
+    }
+
     // Reglas para la colección de proyectos
     match /projects/{projectId} {
       // Permitir lectura pública de proyectos en el catálogo
       allow read: if true;
 
-      // Permitir creación y modificación solo a administradores autenticados con email verificado
+      // Permitir creación y modificación solo al administrador
       // y validando estructura mínima de proyecto
-      allow create: if request.auth != null
-        && request.auth.token.email_verified == true
+      allow create: if isAdmin()
         && request.resource.data.keys().hasAll(['title', 'category', 'status'])
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 200;
 
-      allow update: if request.auth != null
-        && request.auth.token.email_verified == true
+      allow update: if isAdmin()
         && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200));
 
-      allow delete: if request.auth != null
-        && request.auth.token.email_verified == true;
+      allow delete: if isAdmin();
     }
 
     // Denegar acceso a todas las demás colecciones por defecto

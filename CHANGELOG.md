@@ -1,5 +1,12 @@
 # Changelog — tecnofusion.dev
 
+## [Unreleased]
+
+### Security
+- Reglas Firestore y Storage cerradas a admin: `isAdmin()` exige sesión con email verificado y correo `tecnofusion.it@gmail.com` (o claim `admin == true`). Escritura de `projects` solo admin, conservando validaciones de proyecto y límites de 10MB/contentType en Storage. Panel `/admin` y botón «Gestión» restringidos a admin en el frontend. Tests estáticos en `npm test` y 7 pruebas reales con emulador Firestore en `npm run test:emulator`. Sin desplegar.
+- Hosting de producción (`tecnofusion-dev`): cabeceras CSP, HSTS, X-Frame-Options DENY, nosniff y Referrer-Policy.
+- Cloud Functions `getProjects` (60/min) y `addProject` (10/min): límite de pedidos por IP en memoria, responde 429 con Retry-After.
+
 ## [1.1.3] - 2026-12-04
 
 ### Fixed
