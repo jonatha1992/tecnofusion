@@ -1,3 +1,5 @@
+const { createRateLimiter } = require("./rate-limit");
+
 const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 100;
 const ALLOWED_ORIGINS = new Set([
@@ -120,7 +122,11 @@ function newestFirst(a, b) {
     || b.createdAt._nanoseconds - a.createdAt._nanoseconds;
 }
 
-function createGetProjectsHandler({ getDb, logger }) {
+function createGetProjectsHandler({
+  getDb,
+  logger,
+  rateLimiter = createRateLimiter({ windowMs: 60_000, max: 60 }),
+}) {
   return async (req, res) => {
     const params = parseParams(req.query);
     logger.info("getProjects request started", { method: req.method, ...params });
@@ -133,6 +139,13 @@ function createGetProjectsHandler({ getDb, logger }) {
       res.set("Access-Control-Allow-Headers", "Content-Type");
     }
     if (req.method === "OPTIONS") return res.status(204).send("");
+    if (rateLimiter) {
+      const limitResult = rateLimiter.check(req);
+      if (!limitResult.allowed) {
+        res.set("Retry-After", String(limitResult.retryAfterSeconds));
+        return res.status(429).json({ success: false, error: "Too many requests." });
+      }
+    }
     if (req.method !== "GET") {
       res.set("Allow", "GET, OPTIONS");
       return res.status(405).json({ success: false, error: "Method not allowed." });
