@@ -17,7 +17,6 @@ const Dashboard = lazy(() => import("./components/admin/Dashboard"));
 const ProjectForm = lazy(() => import("./components/admin/ProjectForm"));
 const PrivateRoute = lazy(() => import("./components/admin/PrivateRoute"));
 
-// Debug component (temporal)
 const ProjectsDebug = lazy(() => import("./components/ProjectsDebug"));
 
 // Componente para la página principal
@@ -71,8 +70,15 @@ function App() {
               }
             />
 
-            {/* Debug route (temporal - eliminar en producción) */}
-            <Route path="/debug/projects" element={<ProjectsDebug />} />
+            {/* Diagnóstico de la carga de proyectos, solo para administración */}
+            <Route
+              path="/debug/projects"
+              element={
+                <PrivateRoute>
+                  <ProjectsDebug />
+                </PrivateRoute>
+              }
+            />
 
             {/* Redirección para rutas no encontradas */}
             <Route path="*" element={<Navigate to="/" replace />} />
