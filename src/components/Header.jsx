@@ -2,14 +2,20 @@ import { useState } from "react";
 import { HiMenu, HiLogin, HiLogout, HiUserCircle } from "react-icons/hi";
 import { useAuth } from "../context/AuthContext";
 import LoginModal from "./LoginModal";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { homeNavItems } from "../data/homeNavItems";
+
+const legalNavItems = [
+    { to: "/privacidad", label: "Privacidad" },
+    { to: "/terminos", label: "Términos" },
+];
 
 function Header() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openLoginModal, setOpenLoginModal] = useState(false);
     const { user, isAdmin, logout } = useAuth();
     const navigate = useNavigate();
+    const currentPath = useLocation().pathname.replace(/\/$/, "") || "/";
     const handleLogout = async () => { await logout(); };
     const closeMenu = () => setMobileMenuOpen(false);
 
@@ -23,6 +29,16 @@ function Header() {
                 </a>
                 <div className="hidden items-center gap-1 md:flex">
                     {homeNavItems.map((item) => <a key={item.href} href={item.href} className="rounded-[6px] px-3 py-2 text-sm text-[#1C1C1C] transition-colors hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">{item.label}</a>)}
+                    {legalNavItems.map((item) => (
+                        <Link
+                            key={item.to}
+                            to={item.to}
+                            aria-current={currentPath === item.to ? "page" : undefined}
+                            className="rounded-[6px] px-3 py-2 text-sm text-[#1C1C1C] transition-colors hover:bg-[#1C1C1C] hover:text-[#F2EFE9] aria-[current=page]:bg-[#1C1C1C] aria-[current=page]:text-[#F2EFE9]"
+                        >
+                            {item.label}
+                        </Link>
+                    ))}
                     {isAdmin && <button onClick={() => navigate("/admin/dashboard")} className="rounded-[6px] px-3 py-2 text-sm text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">Gestión</button>}
                 </div>
                 <div className="flex items-center gap-2">
@@ -35,6 +51,17 @@ function Header() {
             </nav>
             {mobileMenuOpen && <div className="absolute left-0 right-0 top-full border-b border-[#1C1C1C]/15 bg-[#F2EFE9] p-2 md:hidden">
                 {homeNavItems.map((item) => <a key={item.href} href={item.href} onClick={closeMenu} className="block rounded-[6px] px-4 py-3 text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">{item.label}</a>)}
+                {legalNavItems.map((item) => (
+                    <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={closeMenu}
+                        aria-current={currentPath === item.to ? "page" : undefined}
+                        className="block rounded-[6px] px-4 py-3 text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#F2EFE9] aria-[current=page]:bg-[#1C1C1C] aria-[current=page]:text-[#F2EFE9]"
+                    >
+                        {item.label}
+                    </Link>
+                ))}
                 {isAdmin && <button onClick={() => { closeMenu(); navigate("/admin/dashboard"); }} className="w-full rounded-[6px] px-4 py-3 text-left">Gestión</button>}
             </div>}
             <LoginModal open={openLoginModal} onClose={() => setOpenLoginModal(false)} />
