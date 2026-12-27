@@ -7,6 +7,11 @@
 - Hosting de producción (`tecnofusion-dev`): cabeceras CSP, HSTS, X-Frame-Options DENY, nosniff y Referrer-Policy.
 - Cloud Functions `getProjects` (60/min) y `addProject` (10/min): límite de pedidos por IP en memoria, responde 429 con Retry-After.
 
+## [1.1.5] - 2026-12-27
+
+### Added
+- Páginas legales públicas `/privacidad` (Política de Privacidad) y `/terminos` (Condiciones del Servicio) con enlaces en el footer, navegación desde subrutas, HTML estático con metadatos Open Graph/Twitter propios y entrada en `sitemap.xml`.
+
 ## [1.1.4] - 2026-12-24
 
 ### Security

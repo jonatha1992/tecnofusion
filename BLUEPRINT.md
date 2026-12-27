@@ -1,5 +1,10 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Páginas legales públicas
+- `/privacidad` y `/terminos` usan el layout público, están enlazadas desde el pie e incluyen los contactos de TecnoFusion y el alcance de TecnoFusion Auth con Google.
+- `src/data/legalPages.js` comparte rutas y metadatos entre React y `scripts/legal-html.mjs`. Vite genera `dist/{privacidad,terminos}/index.html` con canonical, Open Graph y Twitter Card propios, reutilizando los assets del build y `https://tecnofusion.dev/og-image.png`.
+- Firebase resuelve ambas URLs antes del fallback de la SPA. El sitemap las incluye; `npm test` verifica los HTML generados por Vite y las reglas de hosting.
+
 ## Seguridad web (tarea 38644) — 2026-12-21
 - `firebase.json` hosting[0]: CSP + HSTS + XFO + nosniff + Referrer-Policy (verificado local: 0 violaciones CSP en / y /admin).
 - `functions/rate-limit.js`: límite por IP inyectable en getProjects/addProject; tests en `functions/test/rate-limit.test.js`.
