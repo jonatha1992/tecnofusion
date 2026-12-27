@@ -23,11 +23,20 @@
       ],
       "rewrites": [
         {
+          "source": "/privacidad",
+          "destination": "/privacidad/index.html"
+        },
+        {
+          "source": "/terminos",
+          "destination": "/terminos/index.html"
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }
       ],
       "cleanUrls": false,
+      "trailingSlash": false,
       "headers": [
         {
           "source": "**",

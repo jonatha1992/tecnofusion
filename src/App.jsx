@@ -1,16 +1,18 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from "./context/AuthContext";
 import Layout from "./components/Layout";
 import Hero from "./components/Hero";
+import { legalPages } from "./data/legalPages";
 
 // Lazy load secciones pesadas para mejor rendimiento inicial
 const Projects = lazy(() => import("./components/Projects"));
 const Contact = lazy(() => import("./components/Contact"));
 const Servicios = lazy(() => import("./components/Servicios"));
 const CustomerAssistant = lazy(() => import("./components/CustomerAssistant"));
+const LegalPage = lazy(() => import("./components/LegalPage"));
 
 // Lazy load componentes de administración
 const Dashboard = lazy(() => import("./components/admin/Dashboard"));
@@ -19,7 +21,14 @@ const PrivateRoute = lazy(() => import("./components/admin/PrivateRoute"));
 
 const ProjectsDebug = lazy(() => import("./components/ProjectsDebug"));
 
-// Componente para la página principal
+function ScrollToHomeSection() {
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && id !== 'hero') document.getElementById(id)?.scrollIntoView();
+  }, []);
+  return null;
+}
+
 function HomePage() {
   return (
     <Layout>
@@ -29,6 +38,7 @@ function HomePage() {
         <Servicios title="Servicios" id="servicios" gradientClass="bg-radial-gradient-left" />
         <Contact title="Contacto" id="contact" />
         <CustomerAssistant />
+        <ScrollToHomeSection />
       </Suspense>
     </Layout>
   );
@@ -42,6 +52,9 @@ function App() {
           <Routes>
             {/* Ruta principal */}
             <Route path="/" element={<HomePage />} />
+            {Object.entries(legalPages).map(([page, { path }]) => (
+              <Route key={page} path={path} element={<LegalPage page={page} />} />
+            ))}
 
             {/* Rutas de administración */}
             <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />

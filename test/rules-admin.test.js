@@ -87,8 +87,7 @@ test('frontend usa una constante única de correo admin y bloquea /admin y Gesti
   assert.doesNotMatch(privateRoute, /if \(!user\)/);
 
   assert.match(header, /const \{ user, isAdmin, logout \} = useAuth\(\);/);
-  assert.match(header, /\{isAdmin && <button[^\n]*Gestión<\/button>\}/);
-  assert.match(header, /\{isAdmin && <button[^\n]*handleNavClick\(event, "\/admin\/dashboard", true\)[^\n]*Gestión<\/button>\}/);
+  assert.equal([...header.matchAll(/\{isAdmin && <button[^\n]*navigate\("\/admin\/dashboard"\)[^\n]*Gestión<\/button>\}/g)].length, 2);
   assert.doesNotMatch(header, /\{user && <[^\n]*Gestión<\/button>\}/);
 });
 
