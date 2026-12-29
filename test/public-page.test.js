@@ -14,3 +14,11 @@ test('la portada declara una imagen de 1200x630 que existe', async () => {
   const png = await read('public/og-image.png', null);
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
+
+test('el extractor de PDF declara su propia vista previa de 1200x630', async () => {
+  const html = await read('public/tools/pdf-adjuntos/index.html');
+  for (const nombre of ['title', 'description', 'image', 'url', 'type', 'site_name', 'locale']) assert.ok(html.includes(`property="og:${nombre}" content="`), nombre);
+  assert.match(html, /property="og:image" content="https:\/\/tecnofusion\.dev\/tools\/pdf-adjuntos\/og-image\.png"/);
+  const png = await read('public/tools/pdf-adjuntos/og-image.png', null);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
