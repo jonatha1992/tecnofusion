@@ -3,13 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getAllProjects, deleteProject } from "../../services/projectService";
 import { toast } from "react-toastify";
+import ConfirmDialog from "../ui/ConfirmDialog";
+import LoadingSkeleton from "../ui/LoadingSkeleton";
 
 function Dashboard() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const { logout, user } = useAuth();
   const navigate = useNavigate();
@@ -45,27 +47,27 @@ function Dashboard() {
 
   const handleDeleteClick = (project) => {
     setProjectToDelete(project);
-    setDeleteDialogOpen(true);
   };
 
   const handleDeleteConfirm = async () => {
-    if (!projectToDelete) return;
+    if (!projectToDelete || deleting) return;
 
+    setDeleting(true);
     try {
       await deleteProject(projectToDelete.id);
       toast.success("Proyecto eliminado exitosamente");
+      setProjectToDelete(null);
       loadProjects();
     } catch (error) {
       console.error("Error al eliminar proyecto:", error);
-      toast.error("Error al eliminar el proyecto");
-    } finally {
-      setDeleteDialogOpen(false);
+      toast.error("No se pudo eliminar el proyecto. Volvé a intentarlo.", { autoClose: false });
       setProjectToDelete(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
   const handleDeleteCancel = () => {
-    setDeleteDialogOpen(false);
     setProjectToDelete(null);
   };
 
@@ -131,12 +133,7 @@ function Dashboard() {
 
           {/* Loading State */}
           {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <svg className="animate-spin h-8 w-8 text-[#E68369]" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            </div>
+            <LoadingSkeleton label="Cargando proyectos" rows={4} className="px-4 py-3" />
           ) : projects.length === 0 ? (
             /* Empty State */
             <div className="px-4 py-10 text-center">
@@ -246,35 +243,10 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* Delete Confirmation Dialog */}
-      {deleteDialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm overflow-hidden bg-white rounded-lg shadow-xl">
-            <div className="px-4 py-3 border-b border-gray-200">
-              <h3 className="text-sm font-bold text-gray-900">Confirmar Eliminación</h3>
-            </div>
-            <div className="px-4 py-3">
-              <p className="text-xs text-gray-600">
-                ¿Eliminar <strong className="text-gray-900">{projectToDelete?.title}</strong>?
-                Esta acción no se puede deshacer.
-              </p>
-            </div>
-            <div className="flex justify-end gap-2 px-4 py-3 bg-gray-50">
-              <button
-                onClick={handleDeleteCancel}
-                className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-sm hover:bg-gray-50 transition-colors"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleDeleteConfirm}
-                className="px-3 py-1.5 text-xs font-medium text-white bg-red-600 rounded-sm hover:bg-red-700 transition-colors"
-              >
-                Eliminar
-              </button>
-            </div>
-          </div>
-        </div>
+      {projectToDelete && (
+        <ConfirmDialog title="Confirmar eliminación" busy={deleting} onCancel={handleDeleteCancel} onConfirm={handleDeleteConfirm}>
+          ¿Eliminar <strong>{projectToDelete.title}</strong>? Esta acción no se puede deshacer.
+        </ConfirmDialog>
       )}
     </div>
   );

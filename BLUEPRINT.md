@@ -1,5 +1,10 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Feedback de interfaz — #38764
+- Portada y panel comparten `LoadingSkeleton`: shimmer solo cuando no se pidió movimiento reducido.
+- El panel usa `ConfirmDialog` nativo para confirmar la eliminación, con foco inicial en Cancelar y botones inactivos durante la operación. Mantiene el único contenedor de notificaciones de React Toastify; el error de eliminación no se autocierra.
+- El pie de las páginas públicas enlaza a TecnoFusion con el logo local SVG y carga diferida.
+
 ## Páginas legales públicas
 - `/privacidad` y `/terminos` usan el layout público, están enlazadas desde el pie e incluyen los contactos de TecnoFusion y el alcance de TecnoFusion Auth con Google.
 - `src/data/legalPages.js` comparte rutas y metadatos entre React y `scripts/legal-html.mjs`. Vite genera `dist/{privacidad,terminos}/index.html` con canonical, Open Graph y Twitter Card propios, reutilizando los assets del build y `https://tecnofusion.dev/og-image.png`.

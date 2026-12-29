@@ -40,6 +40,26 @@
   }
 }
 
+.tf-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--tf-tile);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tf-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 50%), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+}
+
 /* Shared browser chrome stays outside the responsive image. */
 .project-window {
   padding-top: 24px;

@@ -12,7 +12,15 @@ function Layout({ children }) {
             <footer className="mt-auto px-4 pb-8 pt-12 md:px-6">
                 <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
                     <section className="flex min-h-[180px] flex-col justify-between rounded-[6px] bg-[#1C1C1C] p-6 text-[#F2EFE9] sm:col-span-2 lg:col-span-6">
-                        <div><div className="flex items-center gap-3"><img src="/tecnofusion-mark.svg" alt="" width="40" height="40" /><h2 className="text-3xl font-semibold leading-[0.94] tracking-[-0.04em] md:text-4xl">tecnofusion.dev</h2></div><p className="mt-4 max-w-[48ch] text-sm text-[#F2EFE9]/80">Sistemas distribuidos, ingeniería Full-Stack, IA aplicada y productos SaaS propios en producción.</p></div>
+                        <div>
+                            <div className="flex items-center gap-3">
+                                <a href="https://tecnofusion.dev" target="_blank" rel="noopener" aria-label="Hecho por TecnoFusion" className="shrink-0">
+                                    <img src="/tecnofusion-mark.svg" alt="TecnoFusion" width="40" height="40" loading="lazy" />
+                                </a>
+                                <h2 className="text-3xl font-semibold leading-[0.94] tracking-[-0.04em] md:text-4xl">tecnofusion.dev</h2>
+                            </div>
+                            <p className="mt-4 max-w-[48ch] text-sm text-[#F2EFE9]/80">Sistemas distribuidos, ingeniería Full-Stack, IA aplicada y productos SaaS propios en producción.</p>
+                        </div>
                         <p className="mt-6 text-xs text-[#F2EFE9]/65">© {new Date().getFullYear()} tecnofusion.dev. Todos los derechos reservados.</p>
                     </section>
                     <section className="rounded-[6px] bg-[var(--tf-tile)] p-6 lg:col-span-3">
