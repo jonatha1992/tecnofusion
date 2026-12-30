@@ -5,6 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from "./context/AuthContext";
 import Layout from "./components/Layout";
 import Hero from "./components/Hero";
+import LoadingSkeleton from "./components/ui/LoadingSkeleton";
 import { legalPages } from "./data/legalPages";
 
 // Lazy load secciones pesadas para mejor rendimiento inicial
@@ -33,7 +34,7 @@ function HomePage() {
   return (
     <Layout>
       <Hero />
-      <Suspense fallback={<div className="min-h-[60vh]"></div>}>
+      <Suspense fallback={<LoadingSkeleton label="Cargando proyectos y servicios" className="mx-auto min-h-[60vh] max-w-[1400px] px-4 py-8 md:px-6" />}>
         <Projects title="Proyectos" id="projects" gradientClass="bg-radial-gradient-right" />
         <Servicios title="Servicios" id="servicios" gradientClass="bg-radial-gradient-left" />
         <Contact title="Contacto" id="contact" />
@@ -48,7 +49,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Suspense fallback={<div className="min-h-screen"></div>}>
+        <Suspense fallback={<LoadingSkeleton label="Cargando página" className="mx-auto max-w-6xl px-4 py-24" />}>
           <Routes>
             {/* Ruta principal */}
             <Route path="/" element={<HomePage />} />
@@ -101,7 +102,7 @@ function App() {
         {/* Toast notifications */}
         <ToastContainer
           position="bottom-right"
-          autoClose={3000}
+          autoClose={5000}
           hideProgressBar={false}
           newestOnTop
           closeOnClick
