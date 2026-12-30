@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -8,7 +8,8 @@ import {
   getProjectById,
 } from "../../services/projectService";
 import { analyzeReadme } from "../../services/geminiService";
-import { assertReadmeFileSize, assertReadmeTextSize, readGithubReadme } from "../../services/readmeLimits";
+import { importProjectReadme, ReadmeInputError } from "../../services/projectReadmeImport";
+import { clearProjectDraft, readProjectDraft, writeProjectDraft } from "../../services/projectDraft";
 import { toast } from "react-toastify";
 import ProjectReadmeSection from "./ProjectReadmeSection";
 import { getProjectFormValues, prepareProjectSave } from "../../services/projectFormData";
@@ -37,8 +38,12 @@ const validationSchema = Yup.object({
     .required("El estado es obligatorio"),
 });
 
-function ProjectForm() {
+export default function ProjectFormRoute() {
   const { id } = useParams();
+  return <ProjectForm key={id ? `edit:${id}` : 'new'} id={id} />;
+}
+
+function ProjectForm({ id }) {
   const navigate = useNavigate();
   const isEditMode = Boolean(id);
 
@@ -50,96 +55,45 @@ function ProjectForm() {
   const [readmeFile, setReadmeFile] = useState(null);
   const [readmeText, setReadmeText] = useState("");
   const [importMethod, setImportMethod] = useState('file'); // 'file' or 'github'
-  const [githubReadmeInfo, setGithubReadmeInfo] = useState(null); // { download_url, content_encoded }
+  const [githubReadme, setGithubReadme] = useState(null);
+  const draftWarningShown = useRef(false);
 
   const handleAnalyze = async () => {
-    let currentReadmeText = "";
-
     setLoading(true);
+    const githubLink = formik.values.githubLink;
     try {
-      if (importMethod === 'file') {
-        if (readmeFile) {
-          assertReadmeFileSize(readmeFile);
-          currentReadmeText = await readmeFile.text();
-        } else {
-          assertReadmeTextSize(readmeText);
-          currentReadmeText = readmeText;
-        }
-
-        if (!currentReadmeText) {
-          toast.warning("Por favor, sube un archivo o pega el contenido del README");
-          setLoading(false);
-          return;
-        }
-      } else {
-        // ... Logica para GitHub
-        const repoUrl = formik.values.githubLink;
-        if (!repoUrl) {
-          toast.warning("Por favor ingresa el enlace de GitHub abajo");
-          setLoading(false);
-          return;
-        }
-
-        // 1. Extraer owner/repo
-        // Soporta: https://github.com/user/repo, user/repo
-        let user, repo;
-        try {
-          if (repoUrl.includes("github.com")) {
-            const parts = repoUrl.split("github.com/")[1].split("/");
-            user = parts[0];
-            repo = parts[1]?.replace(".git", ""); // Limpiar .git si existe
-          } else {
-            const parts = repoUrl.split("/");
-            user = parts[0];
-            repo = parts[1];
-          }
-        } catch (e) {
-          toast.error("Formato de enlace de GitHub inválido");
-          setLoading(false);
-          return;
-        }
-
-        if (!user || !repo) {
-          toast.error("No se pudo detectar el usuario/repo de GitHub");
-          setLoading(false);
-          return;
-        }
-
-        // 2. Fetch README directo de GitHub api
-        toast.info(`Buscando README en ${user}/${repo}...`);
-        const res = await fetch(`https://api.github.com/repos/${user}/${repo}/readme`);
-        if (!res.ok) {
-          throw new Error("No se encontró README en el repositorio (o límite de API excedido)");
-        }
-        const { text, downloadUrl } = await readGithubReadme(res);
-        currentReadmeText = text;
-        setGithubReadmeInfo({ download_url: downloadUrl });
-      }
-
-      // ... Gemeni Analysis 
-      const data = await analyzeReadme(currentReadmeText);
-
-      formik.setFieldValue("title", data.title || "");
-      formik.setFieldValue("description", data.description || "");
-
-      const techs = Array.isArray(data.technologies)
-        ? data.technologies.join(", ")
-        : (data.technologies || "");
-      formik.setFieldValue("technologies", techs);
-
+      const { fields, downloadUrl } = await importProjectReadme({
+        method: importMethod, githubLink, file: readmeFile, text: readmeText,
+      }, {
+        fetchReadme: fetch,
+        analyze: analyzeReadme,
+        onGithubRepo: (repo) => toast.info(`Buscando README en ${repo}...`),
+      });
+      setGithubReadme(downloadUrl ? { githubLink, downloadUrl } : null);
+      await formik.setValues((values) => ({ ...values, ...fields }));
       toast.success("Información extraída correctamente");
-
-    } catch (err) {
-      logRequestFailure("ProjectForm: error al analizar", err);
-      toast.error(err.message || "Error al procesar");
+    } catch (error) {
+      if (error instanceof ReadmeInputError) {
+        toast.warning(error.message);
+      } else {
+        logRequestFailure("ProjectForm: analizar README", error);
+        toast.error(error.message || "Error al procesar");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-
-  // Clave de localStorage para el formulario
-  const FORM_STORAGE_KEY = `project-form-${isEditMode ? id : 'new'}`;
+  const forgetDraft = () => {
+    try {
+      clearProjectDraft(window.localStorage);
+      return true;
+    } catch (error) {
+      logRequestFailure("ProjectForm: limpiar borrador", error);
+      toast.warning("No se pudo limpiar el borrador de este navegador");
+      return false;
+    }
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -158,7 +112,8 @@ function ProjectForm() {
 
       try {
         const { projectData, readmeUpload } = prepareProjectSave(values, {
-          importMethod, readmeFile, readmeText, githubReadmeUrl: githubReadmeInfo?.download_url,
+          importMethod, readmeFile, readmeText,
+          githubReadmeUrl: githubReadme?.githubLink === values.githubLink ? githubReadme.downloadUrl : undefined,
         });
 
         if (isEditMode) {
@@ -173,8 +128,7 @@ function ProjectForm() {
           await createProject(projectData, imageFile, readmeUpload);
           toast.success("Proyecto creado exitosamente");
         }
-        // Limpiar localStorage al guardar exitosamente
-        localStorage.removeItem(FORM_STORAGE_KEY);
+        if (!isEditMode) forgetDraft();
         navigate("/admin/dashboard");
       } catch (error) {
         logRequestFailure("ProjectForm: error al guardar proyecto", error);
@@ -186,47 +140,46 @@ function ProjectForm() {
     },
   });
 
-  // Cargar datos del localStorage al montar el componente
+  const { initialValues, setValues } = formik;
   useEffect(() => {
     if (isEditMode) {
-      loadProject();
-    } else {
-      // Cargar datos guardados del localStorage para nuevos proyectos
-      const savedData = localStorage.getItem(FORM_STORAGE_KEY);
-      if (savedData) {
-        try {
-          const parsed = JSON.parse(savedData);
-          formik.setValues(parsed.values);
-          setHasSavedData(true);
-          toast.info("Se recuperó un borrador guardado");
-        } catch (e) {
-          logRequestFailure("ProjectForm: error al cargar datos guardados", e);
-        }
-      }
+      let active = true;
+      getProjectById(id).then((project) => {
+        if (!active) return;
+        void setValues(getProjectFormValues(project));
+        setImagePreview(project.image);
+      }).catch((error) => {
+        if (!active) return;
+        logRequestFailure("ProjectForm: error al cargar proyecto", error);
+        toast.error("Error al cargar el proyecto");
+        navigate("/admin/dashboard");
+      });
+      return () => { active = false; };
     }
-  }, [id]);
+    try {
+      const draft = readProjectDraft(window.localStorage, initialValues);
+      if (draft) {
+        void setValues(draft);
+        setHasSavedData(true);
+        toast.info("Se recuperó un borrador guardado");
+      }
+    } catch (error) {
+      logRequestFailure("ProjectForm: recuperar borrador", error);
+      toast.warning("No se pudo recuperar el borrador de este navegador");
+    }
+  }, [id, initialValues, isEditMode, navigate, setValues]);
 
-  // Guardar en localStorage cada vez que cambian los valores del formulario
   useEffect(() => {
-    if (!isEditMode && (formik.values.title || formik.values.description || formik.values.githubLink || formik.values.previewLink)) {
-      const dataToSave = {
-        values: formik.values,
-      };
-      localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(dataToSave));
+    if (isEditMode) return;
+    try {
+      writeProjectDraft(window.localStorage, formik.values);
+    } catch (error) {
+      if (draftWarningShown.current) return;
+      draftWarningShown.current = true;
+      logRequestFailure("ProjectForm: guardar borrador", error);
+      toast.warning("No se pudo guardar el borrador en este navegador");
     }
   }, [formik.values, isEditMode]);
-
-  const loadProject = async () => {
-    try {
-      const project = await getProjectById(id);
-      formik.setValues(getProjectFormValues(project));
-      setImagePreview(project.image);
-    } catch (error) {
-      logRequestFailure("ProjectForm: error al cargar proyecto", error);
-      toast.error("Error al cargar el proyecto");
-      navigate("/admin/dashboard");
-    }
-  };
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -265,8 +218,10 @@ function ProjectForm() {
     setImageFile(null);
     setImagePreview("");
     setHasSavedData(false);
-    localStorage.removeItem(FORM_STORAGE_KEY);
-    toast.info("Formulario limpiado");
+    setGithubReadme(null);
+    setReadmeFile(null);
+    setReadmeText("");
+    if (forgetDraft()) toast.info("Formulario limpiado");
   };
 
   return (
@@ -304,6 +259,7 @@ function ProjectForm() {
                     <span className="text-xs font-medium">Borrador recuperado automáticamente. Los cambios se guardan mientras escribes.</span>
                   </div>
                   <button
+                    type="button"
                     onClick={handleClearForm}
                     className="ml-2 text-xs font-semibold text-blue-700 hover:text-blue-900 underline"
                   >
@@ -589,5 +545,3 @@ function ProjectForm() {
     </div>
   );
 }
-
-export default ProjectForm;
