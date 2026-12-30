@@ -173,6 +173,9 @@ function Dashboard() {
                         <img
                           src={project.image}
                           alt={project.title}
+                          width="40"
+                          height="40"
+                          loading="lazy"
                           className="object-cover w-10 h-10 border border-gray-200 rounded-sm"
                         />
                       </td>
