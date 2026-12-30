@@ -1,4 +1,5 @@
 import { generateTextWithFallback } from "./aiProviderService";
+import { README_AI_MAX_CHARS } from "./readmeLimits";
 
 /**
  * Analiza el contenido de un README para extraer informacion del proyecto.
@@ -23,7 +24,7 @@ IMPORTANTE:
 - No uses markdown ni bloques de codigo.
 
 README:
-${readmeText}
+${readmeText.slice(0, README_AI_MAX_CHARS)}
 `;
 
     const { text, provider } = await generateTextWithFallback(prompt);

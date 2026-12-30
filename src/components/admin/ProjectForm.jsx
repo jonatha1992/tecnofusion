@@ -8,6 +8,7 @@ import {
   getProjectById,
 } from "../../services/projectService";
 import { analyzeReadme } from "../../services/geminiService";
+import { assertReadmeFileSize, assertReadmeTextSize, readGithubReadme } from "../../services/readmeLimits";
 import { toast } from "react-toastify";
 
 const validationSchema = Yup.object({
@@ -55,20 +56,11 @@ function ProjectForm() {
     setLoading(true);
     try {
       if (importMethod === 'file') {
-        // ... Logica existente para archivo/texto
         if (readmeFile) {
-          try {
-            currentReadmeText = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result);
-              reader.onerror = reject;
-              reader.readAsText(readmeFile);
-            });
-          } catch (err) {
-            toast.error("Error al leer el archivo");
-            return;
-          }
+          assertReadmeFileSize(readmeFile);
+          currentReadmeText = await readmeFile.text();
         } else {
+          assertReadmeTextSize(readmeText);
           currentReadmeText = readmeText;
         }
 
@@ -117,16 +109,9 @@ function ProjectForm() {
         if (!res.ok) {
           throw new Error("No se encontró README en el repositorio (o límite de API excedido)");
         }
-        const data = await res.json();
-
-        // 3. Decodificar contenido (viene en base64) y preparar para guardar
-        currentReadmeText = atob(data.content);
-
-        // Guardar la info para usarla en el submit final (para no subir archivo)
-        setGithubReadmeInfo({
-          download_url: data.download_url,
-          // Guardamos la url raw directa de github
-        });
+        const { text, downloadUrl } = await readGithubReadme(res);
+        currentReadmeText = text;
+        setGithubReadmeInfo({ download_url: downloadUrl });
       }
 
       // ... Gemeni Analysis 
@@ -182,8 +167,8 @@ function ProjectForm() {
         let fileToUpload = readmeFile;
         // Si no hay archivo pero hay texto en el área de texto, crear un archivo
         if (importMethod === 'file' && !fileToUpload && readmeText.trim()) {
-          const blob = new Blob([readmeText], { type: 'text/markdown' });
-          fileToUpload = new File([blob], "README.md", { type: "text/markdown" });
+          assertReadmeTextSize(readmeText);
+          fileToUpload = new File([readmeText], "README.md", { type: "text/markdown" });
         }
 
         // Valores finales, incluyendo posible URL directa de GitHub
@@ -452,7 +437,17 @@ function ProjectForm() {
                         <input
                           type="file"
                           accept=".md,.txt"
-                          onChange={(e) => setReadmeFile(e.target.files[0])}
+                          onChange={(e) => {
+                            const file = e.target.files[0];
+                            try {
+                              if (file) assertReadmeFileSize(file);
+                              setReadmeFile(file ?? null);
+                            } catch (err) {
+                              e.target.value = '';
+                              setReadmeFile(null);
+                              toast.error(err.message);
+                            }
+                          }}
                           className="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#E68369]/10 file:text-[#E68369] hover:file:bg-[#E68369]/20"
                         />
                         {readmeFile && (
@@ -476,7 +471,15 @@ function ProjectForm() {
                         <textarea
                           placeholder="Pega aquí el contenido del README..."
                           value={readmeText}
-                          onChange={(e) => setReadmeText(e.target.value)}
+                          onChange={(e) => {
+                            const text = e.target.value;
+                            try {
+                              assertReadmeTextSize(text);
+                              setReadmeText(text);
+                            } catch (err) {
+                              toast.error(err.message);
+                            }
+                          }}
                           className="w-full px-3 py-2 text-sm text-gray-200 bg-[#131842]/50 border border-white/10 rounded-md focus:outline-hidden focus:ring-1 focus:ring-[#E68369] resize-none"
                         />
                       </div>

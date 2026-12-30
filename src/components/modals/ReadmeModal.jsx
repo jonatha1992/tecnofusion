@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { motion, AnimatePresence } from 'framer-motion';
+import { readBoundedText, ReadmeTooLargeError } from '../../services/readmeLimits';
+import { logRequestFailure } from '../../services/logger';
 
 export default function ReadmeModal({ isOpen, onClose, readmeUrl, projectTitle }) {
     const [content, setContent] = useState('');
@@ -9,37 +11,35 @@ export default function ReadmeModal({ isOpen, onClose, readmeUrl, projectTitle }
     const [error, setError] = useState('');
 
     useEffect(() => {
-        if (isOpen && readmeUrl) {
-            setLoading(true);
-            setError('');
-            const fetchReadme = async () => {
+        setContent('');
+        setError('');
+        setLoading(Boolean(isOpen && readmeUrl));
+        if (!isOpen || !readmeUrl) return;
+
+        const controller = new AbortController();
+        const { signal } = controller;
+        const download = async (url) => readBoundedText(await fetch(url, { signal }), { signal });
+        const fetchReadme = async () => {
+            try {
+                let text;
                 try {
-                    try {
-                        const res = await fetch(readmeUrl);
-                        if (res.ok) {
-                            const text = await res.text();
-                            setContent(text);
-                            return;
-                        }
-                    } catch (err) {
-                        console.warn("Fallo fetch directo, intentando proxy...", err);
-                    }
-                    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(readmeUrl)}`;
-                    const proxyRes = await fetch(proxyUrl);
-                    if (!proxyRes.ok) throw new Error("No se pudo cargar el archivo");
-                    const proxyText = await proxyRes.text();
-                    setContent(proxyText);
+                    text = await download(readmeUrl);
                 } catch (err) {
-                    console.error(err);
-                    setError("No se pudo cargar el README. Verifica permisos o CORS.");
-                } finally {
-                    setLoading(false);
+                    if (signal.aborted || err instanceof ReadmeTooLargeError) throw err;
+                    text = await download(`https://api.allorigins.win/raw?url=${encodeURIComponent(readmeUrl)}`);
                 }
-            };
-            fetchReadme();
-        } else {
-            setContent('');
-        }
+                if (!signal.aborted) setContent(text);
+            } catch (err) {
+                if (!signal.aborted) {
+                    logRequestFailure('README', err);
+                    setError(err instanceof ReadmeTooLargeError ? err.message : 'No se pudo cargar el README. Verificá los permisos del archivo.');
+                }
+            } finally {
+                if (!signal.aborted) setLoading(false);
+            }
+        };
+        void fetchReadme();
+        return () => controller.abort();
     }, [isOpen, readmeUrl]);
 
     if (!isOpen) return null;
