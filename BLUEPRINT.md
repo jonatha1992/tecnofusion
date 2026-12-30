@@ -1,7 +1,14 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Limpieza del panel de proyectos — #38675
+- La sección de importación README está separada de `ProjectForm`; `projectFormData` prepara los datos de alta/edición sin montar React. Se retiró la ruta de diagnóstico y la bitácora existente registra fallas antes silenciadas.
+
+## Lector de documentación y formulario — #40113 / #40115
+- El catálogo monta Ficha y Docs bajo demanda; el lector Markdown/GFM queda fuera de la carga inicial, verificado sobre el build de Vite.
+- El formulario delega GitHub y análisis README a `projectReadmeImport`, con clientes inyectables. `projectDraft` conserva la clave de borradores nuevos, valida los campos recuperados y permite guardar proyectos aunque el navegador no permita limpiar ese borrador.
+
 ## Páginas de proyectos — #40111
-- El panel ordena por ID de Firestore para incluir fichas históricas sin fecha o con formatos distintos. Trae hasta 13 documentos (12 filas y un indicador de próxima página), usa cursores de ID y obtiene el total con un conteo agregado. El diagnóstico solo consulta la primera página.
+- El panel ordena por ID de Firestore para incluir fichas históricas sin fecha o con formatos distintos. Trae hasta 13 documentos (12 filas y un indicador de próxima página), usa cursores de ID y obtiene el total con un conteo agregado.
 - El catálogo público conserva el snapshot generado antes del build y su orden. Renderiza hasta 10 fichas por página y vuelve a la primera al cambiar de categoría.
 
 ## README acotado — #40114

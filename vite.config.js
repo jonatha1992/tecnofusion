@@ -18,9 +18,9 @@ export default defineConfig(({ command }) => ({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
-          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) return 'vendor';
+          if (/[\\/]node_modules[\\/]react-icons[\\/]/.test(id)) return 'icons';
+          if (/[\\/]node_modules[\\/](?:react|react-dom)[\\/]/.test(id)) return 'vendor';
           if (id.includes('node_modules/framer-motion')) return 'framerMotion';
-          if (id.includes('node_modules/react-icons')) return 'icons';
         },
       },
     },

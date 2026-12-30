@@ -1,3 +1,7 @@
+import { logRequestFailure } from './logger.js';
+
+const logCancelFailure = (error) => logRequestFailure('README: cancelar lectura', error);
+
 export const README_MAX_BYTES = 128 * 1024;
 export const README_AI_MAX_CHARS = 16_000;
 export const README_LIMIT_MESSAGE = 'El README supera el máximo de 128 KiB.';
@@ -21,7 +25,7 @@ export function assertReadmeTextSize(text) {
 export async function readBoundedText(response, { maxBytes = README_MAX_BYTES, signal } = {}) {
   if (!response.ok || !response.body) throw new Error('No se pudo cargar el README.');
   const reader = response.body.getReader();
-  const abort = () => { void reader.cancel(signal.reason).catch(() => {}); };
+  const abort = () => { void reader.cancel(signal.reason).catch(logCancelFailure); };
   let complete = false;
   signal?.addEventListener('abort', abort, { once: true });
   try {
@@ -43,7 +47,7 @@ export async function readBoundedText(response, { maxBytes = README_MAX_BYTES, s
     return parts.join('');
   } finally {
     signal?.removeEventListener('abort', abort);
-    if (!complete) await reader.cancel().catch(() => {});
+    if (!complete) await reader.cancel().catch(logCancelFailure);
     reader.releaseLock();
   }
 }

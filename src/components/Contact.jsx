@@ -2,6 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { sendToGoogleSheets } from "../services/googleSheetsService";
+import { logRequestFailure } from "../services/logger";
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -54,8 +55,8 @@ function Contact({ id, title }) {
                         name: parsed.name || prev.name,
                         email: parsed.email || prev.email,
                     }));
-                } catch {
-                    // ignore malformed storage
+                } catch (error) {
+                    logRequestFailure('Contact: leer borrador de Navi', error);
                 }
             }
         }, 2000);

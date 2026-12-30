@@ -4,9 +4,10 @@ import test from 'node:test';
 
 const read = (path, encoding = 'utf8') => readFile(new URL(`../${path}`, import.meta.url), encoding);
 
-test('el diagnóstico de proyectos queda detrás del ingreso de administración', async () => {
+test('el diagnóstico de proyectos no es una ruta ni un componente de la app', async () => {
   const app = await read('src/App.jsx');
-  assert.match(app, /path="\/debug\/projects"\s+element=\{\s*<PrivateRoute>\s*<ProjectsDebug \/>/);
+  assert.doesNotMatch(app, /\/debug\/projects|ProjectsDebug/);
+  await assert.rejects(read('src/components/ProjectsDebug.jsx'), { code: 'ENOENT' });
 });
 
 test('la portada declara una imagen de 1200x630 que existe', async () => {
