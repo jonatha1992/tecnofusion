@@ -13,6 +13,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { auth, db, storage } from "../firebase";
 import { resolveProjectImage } from "../data/projectCovers";
 import { createPortfolioImageClient, optimizeProjectImage } from "./portfolioImageClient";
+import { assertReadmeFileSize } from "./readmeLimits";
 
 const PROJECTS_COLLECTION = "projects";
 const imagesApiUrl = import.meta.env.VITE_IMAGES_API_URL;
@@ -49,6 +50,7 @@ export const uploadProjectImage = async (file, projectId) => {
  */
 export const uploadProjectReadme = async (file, projectId) => {
   if (!file) throw new Error("No se proporcionó ningún archivo README");
+  assertReadmeFileSize(file);
 
   // Usar nombre fijo o timestamp, un nombre fijo 'README.md' es más limpio si solo habrá uno
   // Pero para evitar problemas de caché, usaremos timestamp

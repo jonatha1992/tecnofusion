@@ -21,7 +21,9 @@ function Layout({ children }) {
                             </div>
                             <p className="mt-4 max-w-[48ch] text-sm text-[#F2EFE9]/80">Sistemas distribuidos, ingeniería Full-Stack, IA aplicada y productos SaaS propios en producción.</p>
                         </div>
-                        <p className="mt-6 text-xs text-[#F2EFE9]/65">© {new Date().getFullYear()} tecnofusion.dev. Todos los derechos reservados.</p>
+                        <p className="mt-6 text-xs text-[#F2EFE9]/65">© {new Date().getFullYear()} tecnofusion.dev. Todos los derechos reservados.{' '}
+                            <span aria-label="Versión del sitio">v{__TF_BUILD_VERSION__.version}{__TF_BUILD_VERSION__.sha && ` · ${__TF_BUILD_VERSION__.sha}`}</span>
+                        </p>
                     </section>
                     <section className="rounded-[6px] bg-[var(--tf-tile)] p-6 lg:col-span-3">
                         <h3 className="text-xs font-medium">Navegación</h3>
