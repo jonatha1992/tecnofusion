@@ -4,6 +4,7 @@
 
 ### Added
 - Vista previa propia al compartir el extractor de adjuntos PDF (#41510).
+- Aviso de versión nueva con botón Actualizar y versión del build visible en el pie (#40397).
 
 ### Changed
 - Skeleton de carga compartido, confirmación accesible de eliminación y logo enlazado en el pie (#38764).

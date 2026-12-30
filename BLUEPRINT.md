@@ -3,6 +3,9 @@
 ## README acotado — #40114
 - Los README locales, de GitHub y del modal aceptan hasta 128 KiB de contenido; el modal corta la descarga al cerrarse. El análisis de IA recibe como máximo los primeros 16.000 caracteres UTF-16.
 
+## Aviso de nueva versión — #40397
+- Vite incorpora versión y SHA con el mismo origen que `/version.json`. La app compara ambos al abrir y al recuperar foco sin caché; el pie público identifica el build y el botón Actualizar recarga la página.
+
 ## Imágenes responsive — #41814
 - Catálogo y ficha usan `ProjectImage` para servir AVIF de 480/1200 px con respaldo WebP y conservar los SVG. La auditoría por ruta de TecnoFusion y el prompt para el resto están en `docs/analisis/auditoria-imagenes.md`.
 

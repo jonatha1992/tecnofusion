@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import Layout from "./components/Layout";
 import Hero from "./components/Hero";
 import LoadingSkeleton from "./components/ui/LoadingSkeleton";
+import UpdatePrompt from "./components/ui/UpdatePrompt";
 import { legalPages } from "./data/legalPages";
 
 // Lazy load secciones pesadas para mejor rendimiento inicial
@@ -98,6 +99,7 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        <UpdatePrompt />
 
         {/* Toast notifications */}
         <ToastContainer
