@@ -1,5 +1,8 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Limpieza del panel de proyectos — #38675
+- La sección de importación README está separada de `ProjectForm`; `projectFormData` prepara los datos de alta/edición sin montar React. Se retiró la ruta de diagnóstico y la bitácora existente registra fallas antes silenciadas.
+
 ## Páginas de proyectos — #40111
 - El panel ordena por ID de Firestore para incluir fichas históricas sin fecha o con formatos distintos. Trae hasta 13 documentos (12 filas y un indicador de próxima página), usa cursores de ID y obtiene el total con un conteo agregado. El diagnóstico solo consulta la primera página.
 - El catálogo público conserva el snapshot generado antes del build y su orden. Renderiza hasta 10 fichas por página y vuelve a la primera al cambiar de categoría.

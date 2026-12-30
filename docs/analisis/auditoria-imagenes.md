@@ -4,7 +4,7 @@
 
 - `/`: PayAlert y Sentinel son ilustraciones SVG; no necesitan variantes raster. PayAlert es la única imagen con prioridad alta y carga inmediata; Sentinel y las portadas del catálogo cargan en diferido. La ficha carga su imagen al abrirse.
 - `/privacidad` y `/terminos`: comparten el encabezado y pie con marcas SVG dimensionadas, sin un hero de imagen. `/tools/pdf-adjuntos/` conserva sus marcas SVG, dimensionadas, con carga diferida en el pie. Las imágenes Open Graph siguen en PNG para compatibilidad con las vistas previas.
-- `/admin/dashboard`, alta/edición y `/debug/projects`: miniaturas y vista previa con dimensiones y carga diferida. Las URLs arbitrarias y los archivos recién elegidos no tienen variantes conocidas; no se inventan candidatos.
+- `/admin/dashboard` y alta/edición: miniaturas y vista previa con dimensiones y carga diferida. Las URLs arbitrarias y los archivos recién elegidos no tienen variantes conocidas; no se inventan candidatos.
 - El catálogo y sus fichas sirven 14 capturas con AVIF de 480 y 1200 px, WebP de respaldo y `sizes`. Los originales son de 1200 px: no se generan variantes de 1280/2400 por reescalado. A 1200 px, AVIF suma 341.010 bytes contra 494.446 de WebP (31% menos, no la mitad). Es una comparación de archivos, no una medición de red, LCP ni CLS.
 - Queda pendiente auditar las demás webs. No se modificaron otros repositorios ni se midió el sitio publicado.
 
