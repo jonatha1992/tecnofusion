@@ -1,5 +1,8 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Imágenes responsive — #41814
+- Catálogo y ficha usan `ProjectImage` para servir AVIF de 480/1200 px con respaldo WebP y conservar los SVG. La auditoría por ruta de TecnoFusion y el prompt para el resto están en `docs/analisis/auditoria-imagenes.md`.
+
 ## Feedback de interfaz — #38764
 - Portada y panel comparten `LoadingSkeleton`: shimmer solo cuando no se pidió movimiento reducido.
 - El panel usa `ConfirmDialog` nativo para confirmar la eliminación, con foco inicial en Cancelar y botones inactivos durante la operación. Mantiene el único contenedor de notificaciones de React Toastify; el error de eliminación no se autocierra.

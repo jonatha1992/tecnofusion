@@ -668,6 +668,9 @@ function ProjectForm() {
                     <img
                       src={imagePreview}
                       alt="Preview"
+                      width="448"
+                      height="240"
+                      loading="lazy"
                       className="w-full max-h-60 rounded-lg object-cover shadow-md border border-gray-200"
                     />
                     <button

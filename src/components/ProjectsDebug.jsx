@@ -174,6 +174,9 @@ function ProjectsDebug() {
                         <img
                           src={project.image}
                           alt={project.title}
+                          width="96"
+                          height="96"
+                          loading="lazy"
                           className="w-24 h-24 object-cover rounded-sm"
                           onError={(e) => {
                             e.target.src = 'https://via.placeholder.com/96x96?text=Error';
