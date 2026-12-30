@@ -1,13 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { getAllProjects, deleteProject } from "../../services/projectService";
+import { getProjectsPage, countProjects, deleteProject } from "../../services/projectService";
+import ProjectPagination from "../common/ProjectPagination";
 import { toast } from "react-toastify";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import LoadingSkeleton from "../ui/LoadingSkeleton";
 
 function Dashboard() {
   const [projects, setProjects] = useState([]);
+  const [cursors, setCursors] = useState([null]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [total, setTotal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [projectToDelete, setProjectToDelete] = useState(null);
@@ -16,16 +20,18 @@ function Dashboard() {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
-
-  const loadProjects = async () => {
+  const loadProjects = useCallback(async (targetCursors = [null]) => {
     setLoading(true);
     setError("");
     try {
-      const data = await getAllProjects();
-      setProjects(data);
+      let data = await getProjectsPage(targetCursors.at(-1));
+      if (data.projects.length === 0 && targetCursors.length > 1) {
+        targetCursors = [null];
+        data = await getProjectsPage();
+      }
+      setProjects(data.projects);
+      setNextCursor(data.nextCursor);
+      setCursors(targetCursors);
     } catch (error) {
       console.error("Error al cargar proyectos:", error);
       setError("Error al cargar los proyectos. Por favor recarga la página.");
@@ -33,7 +39,21 @@ function Dashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  const refreshTotal = useCallback(async () => {
+    try {
+      setTotal(await countProjects());
+    } catch {
+      setTotal(null);
+      toast.error("No se pudo obtener el total de proyectos.");
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProjects();
+    void refreshTotal();
+  }, [loadProjects, refreshTotal]);
 
   const handleLogout = async () => {
     try {
@@ -56,13 +76,15 @@ function Dashboard() {
     try {
       await deleteProject(projectToDelete.id);
       toast.success("Proyecto eliminado exitosamente");
-      setProjectToDelete(null);
-      loadProjects();
+      await Promise.all([
+        loadProjects(projects.length === 1 && cursors.length > 1 ? cursors.slice(0, -1) : cursors),
+        refreshTotal(),
+      ]);
     } catch (error) {
       console.error("Error al eliminar proyecto:", error);
       toast.error("No se pudo eliminar el proyecto. Volvé a intentarlo.", { autoClose: false });
-      setProjectToDelete(null);
     } finally {
+      setProjectToDelete(null);
       setDeleting(false);
     }
   };
@@ -107,7 +129,7 @@ function Dashboard() {
           {/* Projects Header */}
           <div className="bg-linear-to-r from-gray-50 to-white px-4 py-2.5 border-b border-gray-200 flex justify-between items-center">
             <h2 className="text-sm font-bold text-gray-900">
-              Proyectos <span className="text-[#E68369]">({projects.length})</span>
+              Proyectos {total !== null && <span className="text-[#E68369]">({total})</span>}
             </h2>
 
             <button
@@ -130,6 +152,14 @@ function Dashboard() {
               <span className="text-xs font-medium">{error}</span>
             </div>
           )}
+
+          <div className="px-4 text-gray-700">
+            <p className="pt-2 text-xs">Orden por ID de proyecto</p>
+            <ProjectPagination label="Páginas del panel" page={cursors.length}
+              hasNext={nextCursor !== null} disabled={loading || deleting}
+              onPrevious={() => loadProjects(cursors.slice(0, -1))}
+              onNext={() => loadProjects([...cursors, nextCursor])} />
+          </div>
 
           {/* Loading State */}
           {loading ? (

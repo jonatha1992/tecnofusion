@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getAllProjects } from "../services/projectService";
+import { getProjectsPage } from "../services/projectService";
 
 /**
  * Componente de debugging para verificar la carga de proyectos desde Firebase
@@ -26,8 +26,8 @@ function ProjectsDebug() {
       addLog('Iniciando carga de proyectos...', 'info');
       setLoading(true);
 
-      addLog('Llamando a getAllProjects()...', 'info');
-      const data = await getAllProjects();
+      addLog('Consultando la primera página de proyectos...', 'info');
+      const { projects: data } = await getProjectsPage();
 
       addLog(`Proyectos recibidos: ${data.length}`, 'success');
       addLog(`Datos: ${JSON.stringify(data, null, 2)}`, 'info');

@@ -10,12 +10,23 @@ import ProjectDetailsModal from "./modals/ProjectDetailsModal";
 import TechIcon from "./common/TechIcon";
 import { buildCategoryFilters, filterByCategory, normalizeTechList } from "../data/techCatalog";
 import ProjectImage from "./common/ProjectImage";
+import ProjectPagination from "./common/ProjectPagination";
 const projects = mapPublicProjects(snapshot);
+const PUBLIC_PAGE_SIZE = 10;
 const SPAN_CLASSES = ['md:col-span-7', 'md:col-span-5', 'md:col-span-4', 'md:col-span-4', 'md:col-span-4'];
 
 function Projects({ title, id, children }) {
   const [selectedCategory, setSelectedCategory] = useState("todas");
+  const [page, setPage] = useState(1);
   const categories = useMemo(() => buildCategoryFilters(projects), []);
+  const filteredProjects = useMemo(() => filterByCategory(projects, selectedCategory), [selectedCategory]);
+  const offset = (page - 1) * PUBLIC_PAGE_SIZE;
+  const visibleProjects = filteredProjects.slice(offset, offset + PUBLIC_PAGE_SIZE);
+
+  const selectCategory = (category) => {
+    setPage(1);
+    setSelectedCategory(category);
+  };
 
   const [selectedReadme, setSelectedReadme] = useState(null);
   const [selectedProjectTitle, setSelectedProjectTitle] = useState("");
@@ -62,7 +73,7 @@ function Projects({ title, id, children }) {
             {[{ id: "todas", label: "Todas", count: projects.length }, ...categories].map((c) => {
               const active = selectedCategory === c.id;
               return (
-                <button key={c.id} type="button" aria-pressed={active} onClick={() => setSelectedCategory(c.id)} className={`relative -mb-px snap-start inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1C1C] ${active ? "border-[#1C1C1C] text-[#1C1C1C]" : "border-transparent text-[#57554F] hover:text-[#1C1C1C]"}`}>
+                <button key={c.id} type="button" aria-pressed={active} onClick={() => selectCategory(c.id)} className={`relative -mb-px snap-start inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1C1C] ${active ? "border-[#1C1C1C] text-[#1C1C1C]" : "border-transparent text-[#57554F] hover:text-[#1C1C1C]"}`}>
                   {c.featured && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#8FA68E]" />}
                   {c.label}
                   <span className="text-[#1C1C1C]/45">{String(c.count).padStart(2, "0")}</span>
@@ -73,7 +84,13 @@ function Projects({ title, id, children }) {
           </div>
         </div>
 
-        {projects.length === 0 ? (
+        {!children && (
+          <ProjectPagination label="Páginas del catálogo" page={page}
+            hasNext={offset + PUBLIC_PAGE_SIZE < filteredProjects.length}
+            onPrevious={() => setPage(page - 1)} onNext={() => setPage(page + 1)} />
+        )}
+
+        {filteredProjects.length === 0 ? (
           <div className="text-center py-16 bg-[#DFDCD2] rounded-[6px] border border-[#1C1C1C]/15">
             <p className="text-[#1C1C1C] text-lg font-medium">No hay proyectos disponibles</p>
             <p className="text-[#57554F] mt-1 text-sm">Los proyectos aparecerán aquí cuando los agregues desde el panel de administración.</p>
@@ -81,7 +98,7 @@ function Projects({ title, id, children }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
             {children ||
-              filterByCategory(projects, selectedCategory).map((p, index) => (
+              visibleProjects.map((p, index) => (
                 <div key={p.id || p.title || index} className={SPAN_CLASSES[index % SPAN_CLASSES.length]}>
                   <ProjectCard 
                     {...p} 

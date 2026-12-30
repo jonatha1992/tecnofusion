@@ -1,5 +1,9 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Páginas de proyectos — #40111
+- El panel ordena por ID de Firestore para incluir fichas históricas sin fecha o con formatos distintos. Trae hasta 13 documentos (12 filas y un indicador de próxima página), usa cursores de ID y obtiene el total con un conteo agregado. El diagnóstico solo consulta la primera página.
+- El catálogo público conserva el snapshot generado antes del build y su orden. Renderiza hasta 10 fichas por página y vuelve a la primera al cambiar de categoría.
+
 ## README acotado — #40114
 - Los README locales, de GitHub y del modal aceptan hasta 128 KiB de contenido; el modal corta la descarga al cerrarse. El análisis de IA recibe como máximo los primeros 16.000 caracteres UTF-16.
 
