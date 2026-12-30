@@ -1,16 +1,21 @@
-import { useState, useMemo } from "react";
+import { Component, lazy, Suspense, useState, useMemo } from "react";
+import { toast } from "react-toastify";
 import LoadingSpinner from "./common/LoadingSpinner";
+import { logRequestFailure } from "../services/logger";
 
 import { mapPublicProjects } from "../services/publicProjects";
 import snapshot from "../data/projects.json";
 
 
-import ReadmeModal from "./modals/ReadmeModal";
-import ProjectDetailsModal from "./modals/ProjectDetailsModal";
 import TechIcon from "./common/TechIcon";
 import { buildCategoryFilters, filterByCategory, normalizeTechList } from "../data/techCatalog";
 import ProjectImage from "./common/ProjectImage";
 import ProjectPagination from "./common/ProjectPagination";
+import LoadingSkeleton from "./ui/LoadingSkeleton";
+
+const ReadmeModal = lazy(() => import("./modals/ReadmeModal"));
+const ProjectDetailsModal = lazy(() => import("./modals/ProjectDetailsModal"));
+
 const projects = mapPublicProjects(snapshot);
 const PUBLIC_PAGE_SIZE = 10;
 const SPAN_CLASSES = ['md:col-span-7', 'md:col-span-5', 'md:col-span-4', 'md:col-span-4', 'md:col-span-4'];
@@ -29,33 +34,15 @@ function Projects({ title, id, children }) {
   };
 
   const [selectedReadme, setSelectedReadme] = useState(null);
-  const [selectedProjectTitle, setSelectedProjectTitle] = useState("");
-  const [isReadmeModalOpen, setIsReadmeModalOpen] = useState(false);
-
   const [selectedProject, setSelectedProject] = useState(null);
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
-  const handleOpenReadme = (url, projectTitle) => {
-    setSelectedReadme(url);
-    setSelectedProjectTitle(projectTitle);
-    setIsReadmeModalOpen(true);
-  };
-
-  const handleCloseReadmeModal = () => {
-    setIsReadmeModalOpen(false);
-    setSelectedReadme(null);
-    setSelectedProjectTitle("");
-  };
-
-  const handleOpenDetails = (project) => {
-    setSelectedProject(project);
-    setIsDetailsModalOpen(true);
-  };
-
-  const handleCloseDetails = () => {
-    setIsDetailsModalOpen(false);
+  const handleOpenReadme = (url, title) => {
     setSelectedProject(null);
+    setSelectedReadme({ url, title });
   };
+
+  const handleCloseReadmeModal = () => setSelectedReadme(null);
+  const handleCloseDetails = () => setSelectedProject(null);
 
   return (
     <section
@@ -102,8 +89,8 @@ function Projects({ title, id, children }) {
                 <div key={p.id || p.title || index} className={SPAN_CLASSES[index % SPAN_CLASSES.length]}>
                   <ProjectCard 
                     {...p} 
-                    onOpenReadme={handleOpenReadme} 
-                    onOpenDetails={() => handleOpenDetails(p)} 
+                    onOpenReadme={handleOpenReadme}
+                    onOpenDetails={() => setSelectedProject(p)}
                   />
                 </div>
               ))}
@@ -111,21 +98,44 @@ function Projects({ title, id, children }) {
         )}
       </div>
 
-      <ReadmeModal
-        isOpen={isReadmeModalOpen}
-        onClose={handleCloseReadmeModal}
-        readmeUrl={selectedReadme}
-        projectTitle={selectedProjectTitle}
-      />
-
-      <ProjectDetailsModal
-        isOpen={isDetailsModalOpen}
-        onClose={handleCloseDetails}
-        project={selectedProject}
-        onOpenReadme={handleOpenReadme}
-      />
+      {(selectedReadme || selectedProject) && (
+        <ModalLoadBoundary onError={() => {
+          handleCloseReadmeModal();
+          handleCloseDetails();
+        }}>
+          <Suspense fallback={
+            <LoadingSkeleton label="Abriendo proyecto" rows={1} className="fixed bottom-4 right-4 z-50 w-48 bg-[#F2EFE9] p-3" />
+          }>
+            {selectedReadme ? (
+              <ReadmeModal isOpen onClose={handleCloseReadmeModal}
+                readmeUrl={selectedReadme.url} projectTitle={selectedReadme.title} />
+            ) : (
+              <ProjectDetailsModal isOpen onClose={handleCloseDetails}
+                project={selectedProject} onOpenReadme={handleOpenReadme} />
+            )}
+          </Suspense>
+        </ModalLoadBoundary>
+      )}
     </section>
   );
+}
+
+class ModalLoadBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    logRequestFailure("Catálogo: abrir proyecto", error);
+    toast.error("No se pudo abrir. Actualizá la página y volvé a intentar.");
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 function ProjectCard({ title, description, image, githubLink, previewLink, technologies, status, readmeUrl, onOpenReadme, onOpenDetails }) {
