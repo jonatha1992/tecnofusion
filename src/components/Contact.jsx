@@ -2,6 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { sendToGoogleSheets } from "../services/googleSheetsService";
+import { logRequestFailure } from "../services/logger";
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -54,8 +55,8 @@ function Contact({ id, title }) {
                         name: parsed.name || prev.name,
                         email: parsed.email || prev.email,
                     }));
-                } catch {
-                    // ignore malformed storage
+                } catch (error) {
+                    logRequestFailure('Contact: leer borrador de Navi', error);
                 }
             }
         }, 2000);
@@ -143,17 +144,17 @@ function Contact({ id, title }) {
                             <form className="space-y-4 mt-6" onSubmit={handleSubmit} noValidate>
                                 <div>
                                     <label className="block text-xs font-medium mb-1">Nombre (opcional)</label>
-                                    <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full bg-[#FFFFFF] border border-[#1C1C1C]/20 rounded-[6px] px-3.5 py-2.5 text-sm text-[#1C1C1C] placeholder-[#57554F]/60 focus:outline-none focus:border-[#1C1C1C]" placeholder="Tu nombre" />
+                                    <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full bg-[#FFFFFF] border border-[#1C1C1C]/20 rounded-[6px] min-h-11 px-3.5 py-2.5 text-sm text-[#1C1C1C] placeholder-[#57554F] focus:outline-none focus:border-[#1C1C1C]" placeholder="Tu nombre" />
                                 </div>
                                 <div>
                                     <label className="block text-xs font-medium mb-1">Email (opcional)</label>
-                                    <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full bg-[#FFFFFF] border border-[#1C1C1C]/20 rounded-[6px] px-3.5 py-2.5 text-sm text-[#1C1C1C] placeholder-[#57554F]/60 focus:outline-none focus:border-[#1C1C1C]" placeholder="tu@email.com" />
-                                    {errors.email && <p className="text-xs text-[#D95D39] font-medium mt-1">{errors.email}</p>}
+                                    <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full bg-[#FFFFFF] border border-[#1C1C1C]/20 rounded-[6px] min-h-11 px-3.5 py-2.5 text-sm text-[#1C1C1C] placeholder-[#57554F] focus:outline-none focus:border-[#1C1C1C]" placeholder="tu@email.com" />
+                                    {errors.email && <p className="text-xs text-[#A63F22] font-medium mt-1">{errors.email}</p>}
                                 </div>
                                 <div>
                                     <label className="block text-xs font-medium mb-1">¿Qué necesitas? *</label>
-                                    <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={4} className="w-full bg-[#FFFFFF] border border-[#1C1C1C]/20 rounded-[6px] px-3.5 py-2.5 text-sm text-[#1C1C1C] placeholder-[#57554F]/60 focus:outline-none focus:border-[#1C1C1C]" placeholder="Ej: Web corporativa con blog y formulario" />
-                                    {errors.message && <p className="text-xs text-[#D95D39] font-medium mt-1">{errors.message}</p>}
+                                    <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={4} className="w-full bg-[#FFFFFF] border border-[#1C1C1C]/20 rounded-[6px] min-h-11 px-3.5 py-2.5 text-sm text-[#1C1C1C] placeholder-[#57554F] focus:outline-none focus:border-[#1C1C1C]" placeholder="Ej: Web corporativa con blog y formulario" />
+                                    {errors.message && <p className="text-xs text-[#A63F22] font-medium mt-1">{errors.message}</p>}
                                 </div>
                                 <button type="submit" className="px-6 py-3 text-sm font-medium bg-[#1C1C1C] hover:bg-[#333333] text-[#F2EFE9] rounded-[6px] transition-colors">Validar y enviar a WhatsApp</button>
                             </form>

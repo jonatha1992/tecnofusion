@@ -1,5 +1,31 @@
 # Tecnofusion.dev — Project Blueprint
 
+## Versión 1.1.7 — #42028 / #42029 / #42030 / #42401
+- `src/data/brokenLinks.js` lista los destinos que no abren; lo aplican `publicProjects` y `sync-projects`. Quitar la entrada cuando vuelvan a ser públicos.
+- El catálogo público usa tandas («Ver más proyectos»: 6 en celular, 9 desde 768 px) en lugar de páginas.
+- `overrides` en `package.json` fuerza versiones corregidas dentro de la misma mayor; revisarlos al subir Firebase.
+- Pendiente: `getProjects` responde 500 en producción; revisar registros e IAM/despliegue de la función.
+
+## Limpieza del panel de proyectos — #38675
+- La sección de importación README está separada de `ProjectForm`; `projectFormData` prepara los datos de alta/edición sin montar React. Se retiró la ruta de diagnóstico y la bitácora existente registra fallas antes silenciadas.
+
+## Lector de documentación y formulario — #40113 / #40115
+- El catálogo monta Ficha y Docs bajo demanda; el lector Markdown/GFM queda fuera de la carga inicial, verificado sobre el build de Vite.
+- El formulario delega GitHub y análisis README a `projectReadmeImport`, con clientes inyectables. `projectDraft` conserva la clave de borradores nuevos, valida los campos recuperados y permite guardar proyectos aunque el navegador no permita limpiar ese borrador.
+
+## Páginas de proyectos — #40111
+- El panel ordena por ID de Firestore para incluir fichas históricas sin fecha o con formatos distintos. Trae hasta 13 documentos (12 filas y un indicador de próxima página), usa cursores de ID y obtiene el total con un conteo agregado.
+- El catálogo público conserva el snapshot generado antes del build y su orden. Renderiza hasta 10 fichas por página y vuelve a la primera al cambiar de categoría.
+
+## README acotado — #40114
+- Los README locales, de GitHub y del modal aceptan hasta 128 KiB de contenido; el modal corta la descarga al cerrarse. El análisis de IA recibe como máximo los primeros 16.000 caracteres UTF-16.
+
+## Aviso de nueva versión — #40397
+- Vite incorpora versión y SHA con el mismo origen que `/version.json`. La app compara ambos al abrir y al recuperar foco sin caché; el pie público identifica el build y el botón Actualizar recarga la página.
+
+## Imágenes responsive — #41814
+- Catálogo y ficha usan `ProjectImage` para servir AVIF de 480/1200 px con respaldo WebP y conservar los SVG. La auditoría por ruta de TecnoFusion y el prompt para el resto están en `docs/analisis/auditoria-imagenes.md`.
+
 ## Feedback de interfaz — #38764
 - Portada y panel comparten `LoadingSkeleton`: shimmer solo cuando no se pidió movimiento reducido.
 - El panel usa `ConfirmDialog` nativo para confirmar la eliminación, con foco inicial en Cancelar y botones inactivos durante la operación. Mantiene el único contenedor de notificaciones de React Toastify; el error de eliminación no se autocierra.

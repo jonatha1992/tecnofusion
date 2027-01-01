@@ -150,18 +150,18 @@ function CustomerAssistant() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-40">
+    <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40">
       {isOpen ? (
         <div className="w-[360px] max-w-[calc(100vw-1.5rem)] bg-[#F2EFE9] text-[#1C1C1C] border border-[#1C1C1C]/15 rounded-[6px] overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 bg-[#DFDCD2] border-b border-[#1C1C1C]/12">
             <div className="space-y-0.5">
-              <p className="text-[11px] font-semibold text-[#57554F]">tecnofusion.dev · Asesor</p>
+              <p className="text-xs font-semibold text-[#57554F]">tecnofusion.dev · Asesor</p>
               <h3 className="text-sm font-bold text-[#1C1C1C]">Navi</h3>
             </div>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={handleReset}
-                className="p-2 text-[#57554F] hover:text-[#1C1C1C] bg-transparent hover:bg-[#1C1C1C]/10 rounded-[6px] transition text-lg leading-none"
+                className="min-h-11 min-w-11 p-2 text-[#57554F] hover:text-[#1C1C1C] bg-transparent hover:bg-[#1C1C1C]/10 rounded-[6px] transition text-lg leading-none"
                 aria-label="Reiniciar chat"
                 title="Reiniciar chat"
               >
@@ -169,7 +169,7 @@ function CustomerAssistant() {
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-2 text-[#57554F] hover:text-[#1C1C1C] hover:bg-[#1C1C1C]/10 rounded-[6px] transition"
+                className="flex min-h-11 min-w-11 items-center justify-center p-2 text-[#57554F] hover:text-[#1C1C1C] hover:bg-[#1C1C1C]/10 rounded-[6px] transition"
                 aria-label="Cerrar asistente"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -183,7 +183,7 @@ function CustomerAssistant() {
             {messages.map((msg, idx) => renderMessage(msg, idx))}
             {loading && (
               <div className="flex justify-start">
-                <div className="flex items-center gap-2 px-3 py-2 text-[11px] text-[#57554F] bg-[#DFDCD2] border border-[#1C1C1C]/12 rounded-[6px]">
+                <div className="flex items-center gap-2 px-3 py-2 text-xs text-[#57554F] bg-[#DFDCD2] border border-[#1C1C1C]/12 rounded-[6px]">
                   <span className="inline-flex h-2 w-2 bg-[#8FA68E] rounded-full animate-ping" />
                   Escribiendo...
                 </div>
@@ -193,7 +193,7 @@ function CustomerAssistant() {
           </div>
 
           {error && (
-            <div className="px-4 py-2 text-xs text-[#D95D39] bg-[#D95D39]/10 border-t border-[#D95D39]/30">
+            <div className="px-4 py-2 text-xs text-[#A63F22] bg-[#D95D39]/10 border-t border-[#D95D39]/30">
               {error}
             </div>
           )}
@@ -208,13 +208,13 @@ function CustomerAssistant() {
                 onKeyDown={handleKeyDown}
                 rows={2}
                 placeholder="Cuéntanos tu idea en 1-2 líneas..."
-                className="flex-1 w-full resize-none rounded-[6px] bg-[#F2EFE9] border border-[#1C1C1C]/20 px-3 py-2 text-sm text-[#1C1C1C] placeholder-[#45433E]/70 focus:outline-hidden focus:ring-2 focus:ring-[#1C1C1C]/30"
+                className="flex-1 w-full resize-none rounded-[6px] bg-[#F2EFE9] border border-[#1C1C1C]/20 px-3 py-2 text-sm text-[#1C1C1C] placeholder-[#45433E] focus:outline-hidden focus:ring-2 focus:ring-[#1C1C1C]/30"
                 disabled={loading}
               />
               <button
                 onClick={() => handleSend()}
                 disabled={loading}
-                className="h-10 w-10 flex items-center justify-center rounded-[6px] bg-[#1C1C1C] text-[#F2EFE9] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-11 w-11 flex items-center justify-center rounded-[6px] bg-[#1C1C1C] text-[#F2EFE9] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="Enviar mensaje"
               >
                 {loading ? (
@@ -229,19 +229,19 @@ function CustomerAssistant() {
                 )}
               </button>
             </div>
-            <p className="mt-1 text-[10px] text-[#57554F]">Enter envía · Shift+Enter nuevo renglón</p>
+            <p className="mt-1 text-xs text-[#57554F]">Enter envía · Shift+Enter nuevo renglón</p>
           </div>
         </div>
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#1C1C1C] text-[#F2EFE9] font-semibold transition"
-          aria-label="Abrir asistente comercial"
+          className="flex h-12 w-12 items-center justify-center gap-2 rounded-[6px] bg-[#1C1C1C] text-[#F2EFE9] font-semibold transition md:h-11 md:w-auto md:px-4"
+          aria-label="Habla con Navi, asistente comercial"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg aria-hidden="true" className="h-5 w-5 md:h-4 md:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" />
           </svg>
-          Habla con Navi
+          <span className="hidden md:inline">Habla con Navi</span>
         </button>
       )}
     </div>

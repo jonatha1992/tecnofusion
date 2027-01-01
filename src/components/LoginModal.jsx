@@ -72,7 +72,7 @@ function LoginModal({ open, onClose }) {
           <div className="relative bg-linear-to-br from-[#131842] via-[#1a2557] to-[#131842] px-6 py-10">
             <button
               onClick={handleClose}
-              className="absolute top-3 right-3 text-white bg-white/20 hover:bg-white/30 hover:text-white rounded-full p-2 transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-110 z-10"
+              className="absolute top-3 right-3 flex min-h-11 min-w-11 items-center justify-center text-white bg-white/20 hover:bg-white/30 hover:text-white rounded-full p-2 transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-110 z-10"
               aria-label="Cerrar"
               title="Cerrar"
             >
@@ -97,7 +97,7 @@ function LoginModal({ open, onClose }) {
             {/* Close button visible on white background */}
             <button
               onClick={handleClose}
-              className="absolute top-3 right-3 text-gray-400 hover:text-[#E68369] hover:bg-[#E68369]/10 rounded-full p-2 transition-all duration-200 z-10"
+              className="absolute top-3 right-3 flex min-h-11 min-w-11 items-center justify-center text-gray-500 hover:text-[#E68369] hover:bg-[#E68369]/10 rounded-full p-2 transition-all duration-200 z-10"
               aria-label="Cerrar"
               title="Cerrar"
             >
@@ -136,7 +136,7 @@ function LoginModal({ open, onClose }) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#E68369] focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-400"
+                    className="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#E68369] focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-500"
                     placeholder="correo@ejemplo.com"
                   />
                 </div>
@@ -161,13 +161,13 @@ function LoginModal({ open, onClose }) {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-11 pr-12 py-3 border-2 border-gray-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#E68369] focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-400"
+                    className="w-full pl-11 pr-12 py-3 border-2 border-gray-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#E68369] focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-500"
                     placeholder="••••••••"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#E68369] transition-colors p-1 rounded-md hover:bg-gray-100"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center text-gray-500 hover:text-[#E68369] transition-colors p-1 rounded-md hover:bg-gray-100"
                     aria-label="Mostrar contraseña"
                   >
                     {showPassword ? (
@@ -188,7 +188,7 @@ function LoginModal({ open, onClose }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-linear-to-r from-[#E68369] to-[#d67359] text-white py-3.5 rounded-lg font-bold text-base hover:from-[#d67359] hover:to-[#c66349] focus:outline-hidden focus:ring-4 focus:ring-[#E68369]/30 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transform"
+                className="w-full bg-[#1C1C1C] text-[#F2EFE9] py-3.5 rounded-lg font-bold text-base hover:bg-[#333333] focus:outline-hidden focus:ring-4 focus:ring-[#E68369]/30 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transform"
               >
                 {loading ? (
                   <div className="flex items-center justify-center">

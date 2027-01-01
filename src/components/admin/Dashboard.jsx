@@ -1,13 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { getAllProjects, deleteProject } from "../../services/projectService";
+import { getProjectsPage, countProjects, deleteProject } from "../../services/projectService";
+import ProjectPagination from "../common/ProjectPagination";
 import { toast } from "react-toastify";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import LoadingSkeleton from "../ui/LoadingSkeleton";
 
 function Dashboard() {
   const [projects, setProjects] = useState([]);
+  const [cursors, setCursors] = useState([null]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [total, setTotal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [projectToDelete, setProjectToDelete] = useState(null);
@@ -16,16 +20,18 @@ function Dashboard() {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
-
-  const loadProjects = async () => {
+  const loadProjects = useCallback(async (targetCursors = [null]) => {
     setLoading(true);
     setError("");
     try {
-      const data = await getAllProjects();
-      setProjects(data);
+      let data = await getProjectsPage(targetCursors.at(-1));
+      if (data.projects.length === 0 && targetCursors.length > 1) {
+        targetCursors = [null];
+        data = await getProjectsPage();
+      }
+      setProjects(data.projects);
+      setNextCursor(data.nextCursor);
+      setCursors(targetCursors);
     } catch (error) {
       console.error("Error al cargar proyectos:", error);
       setError("Error al cargar los proyectos. Por favor recarga la página.");
@@ -33,7 +39,21 @@ function Dashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  const refreshTotal = useCallback(async () => {
+    try {
+      setTotal(await countProjects());
+    } catch {
+      setTotal(null);
+      toast.error("No se pudo obtener el total de proyectos.");
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProjects();
+    void refreshTotal();
+  }, [loadProjects, refreshTotal]);
 
   const handleLogout = async () => {
     try {
@@ -56,13 +76,15 @@ function Dashboard() {
     try {
       await deleteProject(projectToDelete.id);
       toast.success("Proyecto eliminado exitosamente");
-      setProjectToDelete(null);
-      loadProjects();
+      await Promise.all([
+        loadProjects(projects.length === 1 && cursors.length > 1 ? cursors.slice(0, -1) : cursors),
+        refreshTotal(),
+      ]);
     } catch (error) {
       console.error("Error al eliminar proyecto:", error);
       toast.error("No se pudo eliminar el proyecto. Volvé a intentarlo.", { autoClose: false });
-      setProjectToDelete(null);
     } finally {
+      setProjectToDelete(null);
       setDeleting(false);
     }
   };
@@ -107,7 +129,7 @@ function Dashboard() {
           {/* Projects Header */}
           <div className="bg-linear-to-r from-gray-50 to-white px-4 py-2.5 border-b border-gray-200 flex justify-between items-center">
             <h2 className="text-sm font-bold text-gray-900">
-              Proyectos <span className="text-[#E68369]">({projects.length})</span>
+              Proyectos {total !== null && <span className="text-[#E68369]">({total})</span>}
             </h2>
 
             <button
@@ -130,6 +152,14 @@ function Dashboard() {
               <span className="text-xs font-medium">{error}</span>
             </div>
           )}
+
+          <div className="px-4 text-gray-700">
+            <p className="pt-2 text-xs">Orden por ID de proyecto</p>
+            <ProjectPagination label="Páginas del panel" page={cursors.length}
+              hasNext={nextCursor !== null} disabled={loading || deleting}
+              onPrevious={() => loadProjects(cursors.slice(0, -1))}
+              onNext={() => loadProjects([...cursors, nextCursor])} />
+          </div>
 
           {/* Loading State */}
           {loading ? (
@@ -158,12 +188,12 @@ function Dashboard() {
               <table className="w-full text-xs">
                 <thead className="border-b border-gray-200 bg-gray-50">
                   <tr>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Img</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Título</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase max-w-[200px]">Descripción</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Enlaces</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Fecha</th>
-                    <th className="px-2 py-2 text-center text-[10px] font-bold text-gray-700 uppercase">Acción</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Img</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Título</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase max-w-[200px]">Descripción</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Enlaces</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Fecha</th>
+                    <th className="px-2 py-2 text-center text-xs font-bold text-gray-700 uppercase">Acción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -173,6 +203,9 @@ function Dashboard() {
                         <img
                           src={project.image}
                           alt={project.title}
+                          width="40"
+                          height="40"
+                          loading="lazy"
                           className="object-cover w-10 h-10 border border-gray-200 rounded-sm"
                         />
                       </td>
@@ -180,7 +213,7 @@ function Dashboard() {
                         <p className="text-xs font-semibold text-gray-900 max-w-[120px] truncate">{project.title}</p>
                       </td>
                       <td className="px-2 py-2">
-                        <p className="text-[10px] text-gray-600 max-w-[200px] truncate leading-tight">{project.description}</p>
+                        <p className="text-xs text-gray-600 max-w-[200px] truncate leading-tight">{project.description}</p>
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex gap-1">
@@ -188,7 +221,7 @@ function Dashboard() {
                             href={project.githubLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition-colors"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition-colors"
                             title="Ver en GitHub"
                           >
                             <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
@@ -199,7 +232,7 @@ function Dashboard() {
                             href={project.previewLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-white bg-[#131842] rounded-sm hover:bg-[#1a2557] transition-colors"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium text-white bg-[#131842] rounded-sm hover:bg-[#1a2557] transition-colors"
                             title="Ver Demo"
                           >
                             <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -210,7 +243,7 @@ function Dashboard() {
                         </div>
                       </td>
                       <td className="px-2 py-2">
-                        <p className="text-[10px] text-gray-500">{formatDate(project.createdAt)}</p>
+                        <p className="text-xs text-gray-500">{formatDate(project.createdAt)}</p>
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex justify-center gap-1">

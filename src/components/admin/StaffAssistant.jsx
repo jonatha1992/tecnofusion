@@ -87,7 +87,7 @@ function StaffAssistant() {
         <div
           className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs leading-relaxed shadow ${
             isUser
-              ? "bg-linear-to-r from-[#E68369] to-[#d67359] text-white"
+              ? "bg-linear-to-r from-[#E68369] to-[#d67359] text-[#1C1C1C]"
               : "bg-white/10 border border-white/10 text-white"
           }`}
         >
@@ -103,10 +103,10 @@ function StaffAssistant() {
         <div className="w-[360px] max-w-[calc(100vw-1.5rem)] bg-[#0b0f20] border border-white/10 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md">
           <div className="flex items-center justify-between px-4 py-3 bg-linear-to-r from-[#0f172a] to-[#0b1024] border-b border-white/10">
             <div className="space-y-0.5">
-              <p className="text-[11px] font-semibold text-white/60">tecnofusion.dev · IA Staff</p>
+              <p className="text-xs font-semibold text-white/60">tecnofusion.dev · IA Staff</p>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-bold text-white">Navi</h3>
-                <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">
+                <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">
                   En linea
                 </span>
               </div>
@@ -124,15 +124,15 @@ function StaffAssistant() {
 
           <div className="px-4 py-3 bg-white/5 border-b border-white/5">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-[11px] font-semibold text-white/80">Atajos curados</p>
-              <span className="text-[10px] text-white/40">Envio inmediato</span>
+              <p className="text-xs font-semibold text-white/80">Atajos curados</p>
+              <span className="text-xs text-white/70">Envio inmediato</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {QUICK_PROMPTS.map((item) => (
                 <button
                   key={item.title}
                   onClick={() => handleQuickPrompt(item.prompt)}
-                  className="px-3 py-1 text-[11px] font-semibold text-white bg-white/10 border border-white/10 rounded-full hover:bg-[#E68369]/20 hover:border-[#E68369]/60 transition"
+                  className="px-3 py-1 text-xs font-semibold text-white bg-white/10 border border-white/10 rounded-full hover:bg-[#E68369]/20 hover:border-[#E68369]/60 transition"
                 >
                   {item.title}
                 </button>
@@ -144,7 +144,7 @@ function StaffAssistant() {
             {messages.map((msg, idx) => renderMessage(msg, idx))}
             {loading && (
               <div className="flex justify-start">
-                <div className="flex items-center gap-2 px-3 py-2 text-[11px] text-white/70 bg-white/5 border border-white/10 rounded-2xl">
+                <div className="flex items-center gap-2 px-3 py-2 text-xs text-white/70 bg-white/5 border border-white/10 rounded-2xl">
                   <span className="inline-flex h-2 w-2 bg-emerald-400 rounded-full animate-ping" />
                   Escribiendo...
                 </div>
@@ -188,7 +188,7 @@ function StaffAssistant() {
                 )}
               </button>
             </div>
-            <p className="mt-1 text-[10px] text-white/40">Enter envia. Shift+Enter inserta salto de linea.</p>
+            <p className="mt-1 text-xs text-white/70">Enter envia. Shift+Enter inserta salto de linea.</p>
           </div>
         </div>
       ) : (

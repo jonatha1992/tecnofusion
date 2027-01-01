@@ -79,14 +79,17 @@ export function resolveProjectImage(title, remoteImage) {
 }
 
 /**
- * Atributos responsive para capturas WebP; vacio para SVG u otras URLs.
+ * Atributos responsive para capturas locales; otras imágenes no tienen variantes.
  * @param {string} src
- * @returns {{ srcSet?: string, width: number, height: number }}
+ * @returns {{ avifSrcSet?: string, srcSet?: string, width: number, height: number }}
  */
 export function coverImageProps(src) {
-  if (!/\/screens\/[^/]+\.webp$/.test(src || '')) return { width: 640, height: 360 }
+  const match = /^\/assets\/projects\/screens\/([^/]+)\.webp$/.exec(src || '')
+  if (!match || !projectScreens.has(match[1])) return { width: 640, height: 360 }
+  const base = src.slice(0, -5)
   return {
-    srcSet: `${src.replace('.webp', '-600.webp')} 600w, ${src} 1200w`,
+    avifSrcSet: `${base}-480.avif 480w, ${base}-1200.avif 1200w`,
+    srcSet: `${base}-600.webp 600w, ${src} 1200w`,
     width: 1200,
     height: 750,
   }

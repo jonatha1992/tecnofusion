@@ -4,7 +4,7 @@ module.exports = {
     extends: ["eslint:recommended", "plugin:react/recommended", "plugin:react/jsx-runtime", "plugin:react-hooks/recommended"],
     ignorePatterns: ["dist", ".eslintrc.cjs", "/public/tools/pdf-adjuntos/lib/*.min.js"],
     overrides: [
-        { files: ["functions/**/*.js", "test-gemini.js"], env: { node: true, browser: false } },
+        { files: ["functions/**/*.js"], env: { node: true, browser: false } },
     ],
     parserOptions: { ecmaVersion: "latest", sourceType: "module" },
     settings: { react: { version: "18.2" } },

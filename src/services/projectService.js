@@ -3,9 +3,8 @@ import {
   updateDoc,
   deleteDoc,
   doc,
-  getDocs,
+  getCountFromServer,
   getDoc,
-  query,
   serverTimestamp,
   setDoc,
 } from "firebase/firestore";
@@ -13,6 +12,8 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { auth, db, storage } from "../firebase";
 import { resolveProjectImage } from "../data/projectCovers";
 import { createPortfolioImageClient, optimizeProjectImage } from "./portfolioImageClient";
+import { assertReadmeFileSize } from "./readmeLimits";
+import { readProjectPage } from "./projectPages";
 
 const PROJECTS_COLLECTION = "projects";
 const imagesApiUrl = import.meta.env.VITE_IMAGES_API_URL;
@@ -49,6 +50,7 @@ export const uploadProjectImage = async (file, projectId) => {
  */
 export const uploadProjectReadme = async (file, projectId) => {
   if (!file) throw new Error("No se proporcionó ningún archivo README");
+  assertReadmeFileSize(file);
 
   // Usar nombre fijo o timestamp, un nombre fijo 'README.md' es más limpio si solo habrá uno
   // Pero para evitar problemas de caché, usaremos timestamp
@@ -73,39 +75,21 @@ export const deleteProjectImage = async (imageUrl) => {
   }
 };
 
-/**
- * Obtiene todos los proyectos de Firestore
- * @returns {Promise<Array>} Lista de proyectos ordenados por fecha (más recientes primero)
- */
-export const getAllProjects = async () => {
-  if (!db) return [];
-  // Obtenemos sin orderBy para evitar requerir índices en Firestore
-  // El ordenamiento se hace en el cliente
-  const projectsQuery = query(collection(db, PROJECTS_COLLECTION));
-
-  const querySnapshot = await getDocs(projectsQuery);
-  const projects = [];
-
-  querySnapshot.forEach((doc) => {
-    const data = doc.data();
-    projects.push({
-      id: doc.id,
-      ...data,
-      // La portada local gana sobre la URL de Storage, que hoy responde 402.
-      image: resolveProjectImage(data.title, data.image),
-    });
+export async function getProjectsPage(after = null) {
+  if (!db) return { projects: [], nextCursor: null };
+  const { docs, nextCursor } = await readProjectPage(collection(db, PROJECTS_COLLECTION), after);
+  const projects = docs.map((snapshot) => {
+    const data = snapshot.data();
+    return { ...data, id: snapshot.id, image: resolveProjectImage(data.title, data.image) };
   });
+  return { projects, nextCursor };
+}
 
-  // Ordenar en el cliente por createdAt (más recientes primero)
-  projects.sort((a, b) => {
-    // Manejar timestamps de Firestore (objeto con método toDate) y fechas regulares
-    const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt || 0);
-    const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt || 0);
-    return dateB - dateA; // Descendente (más recientes primero)
-  });
-
-  return projects;
-};
+export async function countProjects() {
+  if (!db) return 0;
+  const snapshot = await getCountFromServer(collection(db, PROJECTS_COLLECTION));
+  return snapshot.data().count;
+}
 
 /**
  * Obtiene un proyecto por su ID

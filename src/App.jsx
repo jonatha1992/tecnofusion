@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import Layout from "./components/Layout";
 import Hero from "./components/Hero";
 import LoadingSkeleton from "./components/ui/LoadingSkeleton";
+import UpdatePrompt from "./components/ui/UpdatePrompt";
 import { legalPages } from "./data/legalPages";
 
 // Lazy load secciones pesadas para mejor rendimiento inicial
@@ -19,8 +20,6 @@ const LegalPage = lazy(() => import("./components/LegalPage"));
 const Dashboard = lazy(() => import("./components/admin/Dashboard"));
 const ProjectForm = lazy(() => import("./components/admin/ProjectForm"));
 const PrivateRoute = lazy(() => import("./components/admin/PrivateRoute"));
-
-const ProjectsDebug = lazy(() => import("./components/ProjectsDebug"));
 
 function ScrollToHomeSection() {
   useEffect(() => {
@@ -84,20 +83,11 @@ function App() {
               }
             />
 
-            {/* Diagnóstico de la carga de proyectos, solo para administración */}
-            <Route
-              path="/debug/projects"
-              element={
-                <PrivateRoute>
-                  <ProjectsDebug />
-                </PrivateRoute>
-              }
-            />
-
             {/* Redirección para rutas no encontradas */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        <UpdatePrompt />
 
         {/* Toast notifications */}
         <ToastContainer
