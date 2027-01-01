@@ -1,4 +1,4 @@
-// Enlaces que hoy no abren: repositorios privados, dominios inexistentes y una carpeta borrada.
+// Enlaces que hoy no abren: repositorios privados, dominios inexistentes una carpeta borrada y un almacenamiento suspendido (402).
 // Quitar la entrada cuando el destino vuelva a ser público.
 const BROKEN_LINKS = [
   'github.com/jonatha1992/voxnote-ai',
@@ -9,6 +9,7 @@ const BROKEN_LINKS = [
   'spinpredictor.site',
   'aesfron.com',
   'drive.google.com/drive/folders/1xQjfPNuMF6r0xZRcek96iU9X9TViqP21',
+  'firebasestorage.googleapis.com/v0/b/tecnofuision-it.firebasestorage.app',
 ];
 
 // Los README "raw" dependen del mismo repositorio; en GitHub las mayúsculas no cambian el destino.
