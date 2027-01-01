@@ -1,6 +1,7 @@
 import process from 'node:process';
 import { writeFile, readFile, rename, rm } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { liveLink } from '../src/data/brokenLinks.js';
 
 const CATEGORIES = ['web-ecommerce', 'datos-ml', 'automatizacion', 'seguridad-forense', 'infraestructura', 'movil-escritorio'];
 const FIELDS = ['id', 'titulo', 'descripcion_corta', 'descripcion_larga', 'tecnologias', 'url_publica', 'url_repo', 'capturas', 'categoria', 'rol', 'cliente', 'anio', 'destacado', 'orden'];
@@ -53,6 +54,10 @@ export async function syncProjects({ baseUrl = process.env.CONTROL_APPS_PUBLIC_U
       projects[idioma] = items;
     }
     const { presentation = {} } = JSON.parse(await readFile(file, 'utf8'));
+    for (const item of Object.values(projects).flat()) {
+      item.url_publica = liveLink(item.url_publica);
+      item.url_repo = liveLink(item.url_repo);
+    }
     await writeFile(temporary, `${JSON.stringify({ version: 1, destino, presentation, projects })}\n`);
     await rename(temporary, file);
     return true;

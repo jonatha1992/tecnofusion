@@ -25,7 +25,7 @@ export default function LegalPage({ page }) {
   return (
     <Layout>
       <article aria-labelledby="legal-title" className="mx-auto max-w-[76ch] px-4 pt-8 pb-4 md:px-6 md:pt-14">
-        <a href="/#hero" className="inline-flex min-h-10 items-center gap-2 text-sm underline-offset-4 hover:underline">
+        <a href="/#hero" className="inline-flex min-h-11 items-center gap-2 text-sm underline-offset-4 hover:underline">
           <ArrowLeft size={16} aria-hidden="true" /> Volver al inicio
         </a>
         <header className="pt-5 pb-7">
@@ -44,7 +44,7 @@ export default function LegalPage({ page }) {
           <ul className="mt-1">
             {['admin@tecnofusion.dev', 'tecnofusion.it@gmail.com'].map((email) => (
               <li key={email}>
-                <a className="inline-flex min-h-10 items-center gap-2 underline underline-offset-4" href={`mailto:${email}`}>
+                <a className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4" href={`mailto:${email}`}>
                   <Mail size={16} aria-hidden="true" /> {email}
                 </a>
               </li>

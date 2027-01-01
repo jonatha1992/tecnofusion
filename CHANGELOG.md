@@ -14,6 +14,18 @@
 - Hosting de producción (`tecnofusion-dev`): cabeceras CSP, HSTS, X-Frame-Options DENY, nosniff y Referrer-Policy.
 - Cloud Functions `getProjects` (60/min) y `addProject` (10/min): límite de pedidos por IP en memoria, responde 429 con Retry-After.
 
+## [1.1.7] - 2026-12-31
+
+### Fixed
+- El catálogo ya no muestra botones hacia repositorios privados, dominios inexistentes ni la carpeta de Drive borrada (#42028); la sincronización tampoco los vuelve a guardar.
+- Letra mínima de 12 px y contraste 4,5:1 en contadores, cantidad de tecnologías, textos de ejemplo, errores y botón de ingreso (#42029).
+
+### Changed
+- La portada muestra 6 proyectos en celular y 9 en escritorio, con «Ver más proyectos»; reemplaza la paginación. En celular, Navi es un botón de ícono y los controles miden al menos 44 px (#42030).
+
+### Security
+- Dependencias sin vulnerabilidades en la raíz: `overrides` de `@grpc/grpc-js`, `undici` y `postcss-selector-parser` sin cambio de versión mayor (#42401).
+
 ## [1.1.6] - 2026-12-27
 
 ### Added

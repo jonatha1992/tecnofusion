@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { liveLink } from '../src/data/brokenLinks.js';
 import { mapPublicProjects } from '../src/services/publicProjects.js';
 import { resolveProjectImage } from '../src/data/projectCovers.js';
 
@@ -21,13 +22,13 @@ test('todas las fichas usan textos, tecnologías y enlaces del snapshot', () => 
     assert.equal(project.description, source.descripcion_corta);
     assert.equal(project.longDescription, source.descripcion_larga);
     assert.deepEqual(project.technologies, source.tecnologias);
-    assert.equal(project.githubLink, source.url_repo);
-    assert.equal(project.previewLink, source.url_publica);
+    assert.equal(project.githubLink, liveLink(source.url_repo));
+    assert.equal(project.previewLink, liveLink(source.url_publica));
     for (const url of [project.githubLink, project.previewLink]) {
       if (url) assert.ok(['https:', 'http:'].includes(new URL(url).protocol));
     }
     assert.equal(project.image, resolveProjectImage(source.titulo, source.capturas[0]));
     assert.equal(project.status, snapshot.presentation[source.id].status);
-    assert.equal(project.readmeUrl, snapshot.presentation[source.id].readmeUrl);
+    assert.equal(project.readmeUrl, liveLink(snapshot.presentation[source.id].readmeUrl));
   }
 });
