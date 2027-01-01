@@ -188,12 +188,12 @@ function Dashboard() {
               <table className="w-full text-xs">
                 <thead className="border-b border-gray-200 bg-gray-50">
                   <tr>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Img</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Título</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase max-w-[200px]">Descripción</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Enlaces</th>
-                    <th className="px-2 py-2 text-left text-[10px] font-bold text-gray-700 uppercase">Fecha</th>
-                    <th className="px-2 py-2 text-center text-[10px] font-bold text-gray-700 uppercase">Acción</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Img</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Título</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase max-w-[200px]">Descripción</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Enlaces</th>
+                    <th className="px-2 py-2 text-left text-xs font-bold text-gray-700 uppercase">Fecha</th>
+                    <th className="px-2 py-2 text-center text-xs font-bold text-gray-700 uppercase">Acción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -213,7 +213,7 @@ function Dashboard() {
                         <p className="text-xs font-semibold text-gray-900 max-w-[120px] truncate">{project.title}</p>
                       </td>
                       <td className="px-2 py-2">
-                        <p className="text-[10px] text-gray-600 max-w-[200px] truncate leading-tight">{project.description}</p>
+                        <p className="text-xs text-gray-600 max-w-[200px] truncate leading-tight">{project.description}</p>
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex gap-1">
@@ -221,7 +221,7 @@ function Dashboard() {
                             href={project.githubLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition-colors"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition-colors"
                             title="Ver en GitHub"
                           >
                             <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
@@ -232,7 +232,7 @@ function Dashboard() {
                             href={project.previewLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-white bg-[#131842] rounded-sm hover:bg-[#1a2557] transition-colors"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-medium text-white bg-[#131842] rounded-sm hover:bg-[#1a2557] transition-colors"
                             title="Ver Demo"
                           >
                             <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -243,7 +243,7 @@ function Dashboard() {
                         </div>
                       </td>
                       <td className="px-2 py-2">
-                        <p className="text-[10px] text-gray-500">{formatDate(project.createdAt)}</p>
+                        <p className="text-xs text-gray-500">{formatDate(project.createdAt)}</p>
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex justify-center gap-1">

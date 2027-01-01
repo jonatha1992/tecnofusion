@@ -22,7 +22,7 @@ function Header() {
     return (
         <header className="fixed top-0 left-0 right-0 z-[1201] border-b border-[#1C1C1C]/15 bg-[#F2EFE9]/95">
             <nav className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-3 px-4 md:px-6">
-                <a href="/#hero" onClick={closeMenu} className="flex shrink-0 items-center gap-2.5 no-underline">
+                <a href="/#hero" onClick={closeMenu} className="flex min-h-11 shrink-0 items-center gap-2.5 no-underline">
                     <img src="/tecnofusion-mark.svg" alt="" width="36" height="36" className="h-9 w-9 object-contain" />
                     <span className="text-base font-semibold tracking-[-0.03em] text-[#1C1C1C]">tecnofusion.dev</span>
                     <span className="h-2 w-2 rounded-full bg-[#8FA68E]" aria-label="En línea" />
@@ -43,10 +43,10 @@ function Header() {
                 </div>
                 <div className="flex items-center gap-2">
                     {user && <span className="hidden items-center gap-1.5 text-sm sm:flex"><HiUserCircle className="h-5 w-5" />{user.email}</span>}
-                    <button onClick={user ? handleLogout : () => setOpenLoginModal(true)} className="rounded-[6px] bg-[#DFDCD2] px-3.5 py-1.5 text-sm font-medium text-[#1C1C1C] transition-colors hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">
+                    <button onClick={user ? handleLogout : () => setOpenLoginModal(true)} className="min-h-11 rounded-[6px] bg-[#DFDCD2] px-3.5 py-1.5 md:min-h-0 text-sm font-medium text-[#1C1C1C] transition-colors hover:bg-[#1C1C1C] hover:text-[#F2EFE9]">
                         <span className="flex items-center gap-1.5">{user ? <><HiLogout className="h-4 w-4" />Salir</> : <><HiLogin className="h-4 w-4" />Entrar</>}</span>
                     </button>
-                    <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="rounded-[6px] p-2 md:hidden" aria-label="Abrir navegación" aria-expanded={mobileMenuOpen}><HiMenu className="h-5 w-5" /></button>
+                    <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="flex h-11 w-11 items-center justify-center rounded-[6px] md:hidden" aria-label="Abrir navegación" aria-expanded={mobileMenuOpen}><HiMenu className="h-5 w-5" /></button>
                 </div>
             </nav>
             {mobileMenuOpen && <div className="absolute left-0 right-0 top-full border-b border-[#1C1C1C]/15 bg-[#F2EFE9] p-2 md:hidden">

@@ -132,7 +132,7 @@ export default function ProjectReadmeSection({
           type="button"
           onClick={handleAnalyze}
           disabled={loading || (importMethod === 'github' && !githubLink)}
-          className="w-full py-2 text-xs font-bold text-white bg-[#E68369] hover:bg-[#d67359] rounded-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full py-2 text-xs font-bold text-[#1C1C1C] bg-[#E68369] hover:bg-[#d67359] rounded-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? (
             <>

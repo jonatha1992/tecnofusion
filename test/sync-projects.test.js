@@ -70,6 +70,18 @@ test('fallo EN después de ES no publica un snapshot parcial', async () => {
   } finally { await rm(dir, { recursive: true }); }
 });
 
+test('la sincronización no vuelve a guardar enlaces rotos', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'projects-sync-'));
+  const file = join(dir, 'projects.json');
+  await writeFile(file, '{}');
+  try {
+    const broken = { ...project, url_publica: 'https://spinpredictor.site/', url_repo: 'https://github.com/jonatha1992/spinpredictor2' };
+    assert.equal(await syncProjects({ baseUrl: 'https://control.example', file, fetchImpl: async () => Response.json(page('es', [broken])) }), true);
+    const [saved] = JSON.parse(await readFile(file, 'utf8')).projects.es;
+    assert.deepEqual([saved.url_publica, saved.url_repo], ['', '']);
+  } finally { await rm(dir, { recursive: true }); }
+});
+
 test('sin URL conserva exactamente el snapshot y avisa', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'projects-sync-'));
   const file = join(dir, 'projects.json');
