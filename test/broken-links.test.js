@@ -14,6 +14,7 @@ test('descarta los enlaces rotos aunque cambie la forma de escribirlos', () => {
     'https://spinpredictor.site/',
     'http://WWW.AESFRON.COM/login',
     'https://drive.google.com/drive/folders/1xQjfPNuMF6r0xZRcek96iU9X9TViqP21?usp=sharing',
+    'https://firebasestorage.googleapis.com/v0/b/tecnofuision-it.firebasestorage.app/o/projects%2Fa%2FREADME.md?alt=media',
   ]) assert.equal(liveLink(url), '', url);
 });
 
