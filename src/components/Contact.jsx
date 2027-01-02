@@ -1,6 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { toast } from "react-toastify";
+import { Send } from "lucide-react";
 import { sendToGoogleSheets } from "../services/googleSheetsService";
 import { logRequestFailure } from "../services/logger";
 
@@ -156,7 +157,7 @@ function Contact({ id, title }) {
                                     <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={4} className="w-full bg-[#FFFFFF] border border-[#1C1C1C]/20 rounded-[6px] min-h-11 px-3.5 py-2.5 text-sm text-[#1C1C1C] placeholder-[#57554F] focus:outline-none focus:border-[#1C1C1C]" placeholder="Ej: Web corporativa con blog y formulario" />
                                     {errors.message && <p className="text-xs text-[#A63F22] font-medium mt-1">{errors.message}</p>}
                                 </div>
-                                <button type="submit" className="px-6 py-3 text-sm font-medium bg-[#1C1C1C] hover:bg-[#333333] text-[#F2EFE9] rounded-[6px] transition-colors">Validar y enviar a WhatsApp</button>
+                                <button type="submit" className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium bg-[#1C1C1C] hover:bg-[#333333] text-[#F2EFE9] rounded-[6px] transition-colors"><Send size={16} aria-hidden="true" />Validar y enviar a WhatsApp</button>
                             </form>
                         </motion.div>
                     </div>
