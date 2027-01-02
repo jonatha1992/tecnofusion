@@ -4,6 +4,7 @@
 - `src/data/brokenLinks.js` lista los destinos que no abren; lo aplican `publicProjects` y `sync-projects`. Quitar la entrada cuando vuelvan a ser públicos.
 - El catálogo público usa tandas («Ver más proyectos»: 6 en celular, 9 desde 768 px) en lugar de páginas.
 - `overrides` en `package.json` fuerza versiones corregidas dentro de la misma mayor; revisarlos al subir Firebase.
+- `tools/pdf-adjuntos` se publica en dos sitios (`tecnofusion.dev/tools/pdf-adjuntos` y `tecnofusion-tools`): su código va en `app.js`, nunca escrito en la página (lo bloquea la CSP), y `write-version.mjs` le agrega la base y la versión al compilar.
 - Pendiente: `getProjects` responde 500 en producción; revisar registros e IAM/despliegue de la función.
 
 ## Limpieza del panel de proyectos — #38675

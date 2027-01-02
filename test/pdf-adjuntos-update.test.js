@@ -120,3 +120,16 @@ test('pdf-adjuntos/index.html incluye el aviso de actualizacion y el modulo upda
   assert.match(html, /id="update-now"[^>]*>Actualizar</);
   assert.match(html, /src="update-check\.js"/);
 });
+
+test('pdf-adjuntos funciona con la seguridad y las URLs del sitio principal (#42537)', () => {
+  const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8');
+  const html = leer('public/tools/pdf-adjuntos/index.html');
+  assert.doesNotMatch(html, /<script>/, 'la CSP bloquea los scripts escritos en la página');
+  assert.match(html, /<script src="app\.js"><\/script>/);
+  assert.ok(html.includes('<meta charset="utf-8">'), 'la compilación agrega la base después de esta etiqueta');
+  assert.match(leer('scripts/write-version.mjs'), /<base href="\/tools\/pdf-adjuntos\/">/);
+  const { headers } = JSON.parse(leer('firebase.json')).hosting.find(({ site }) => site === 'tecnofusion-dev');
+  const csp = headers.find(({ source }) => source.startsWith('/tools/pdf-adjuntos'))?.headers[0].value ?? '';
+  assert.match(csp, /frame-src 'self' blob:/, 'la vista previa del PDF usa blob:');
+  assert.match(csp, /script-src 'self';/);
+});
