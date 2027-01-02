@@ -1,4 +1,7 @@
 import { useLocation } from "react-router-dom";
+import { Mail, Phone } from "lucide-react";
+import { SiGithub } from "react-icons/si";
+import { FaLinkedin } from "react-icons/fa6";
 import Header from "./Header";
 import { homeNavItems } from "../data/homeNavItems";
 import { legalPages } from "../data/legalPages";
@@ -38,7 +41,7 @@ function Layout({ children }) {
                             ))}
                         </nav>
                     </section>
-                    <section className="flex flex-col justify-between rounded-[6px] bg-[#8FA68E] p-6 lg:col-span-3"><div><h3 className="text-xs font-medium">Coordenadas</h3><p className="mt-5">Buenos Aires, Argentina</p><a className="mt-2 flex min-h-11 items-center md:min-h-0" href="mailto:tecnofusion.it@gmail.com">tecnofusion.it@gmail.com</a><a className="mt-2 flex min-h-11 items-center md:min-h-0" href="tel:+5491132516970">+54 9 11 3251-6970</a></div><div className="mt-5 flex gap-4 text-sm"><a className="inline-flex min-h-11 min-w-11 items-center md:min-h-0 md:min-w-0" href="https://github.com/tecnofusion" target="_blank" rel="noreferrer">GitHub</a><a className="inline-flex min-h-11 min-w-11 items-center md:min-h-0 md:min-w-0" href="https://www.linkedin.com/company/tecnofusion/" target="_blank" rel="noreferrer">LinkedIn</a></div></section>
+                    <section className="flex flex-col justify-between rounded-[6px] bg-[#8FA68E] p-6 lg:col-span-3"><div><h3 className="text-xs font-medium">Coordenadas</h3><p className="mt-5">Buenos Aires, Argentina</p><a className="mt-2 flex min-h-11 items-center gap-2 md:min-h-0" href="mailto:tecnofusion.it@gmail.com"><Mail size={16} aria-hidden="true" />tecnofusion.it@gmail.com</a><a className="mt-2 flex min-h-11 items-center gap-2 md:min-h-0" href="tel:+5491132516970"><Phone size={16} aria-hidden="true" />+54 9 11 3251-6970</a></div><div className="mt-5 flex gap-4 text-sm"><a className="inline-flex min-h-11 min-w-11 items-center gap-2 md:min-h-0 md:min-w-0" href="https://github.com/tecnofusion" target="_blank" rel="noreferrer"><SiGithub aria-hidden="true" />GitHub</a><a className="inline-flex min-h-11 min-w-11 items-center gap-2 md:min-h-0 md:min-w-0" href="https://www.linkedin.com/company/tecnofusion/" target="_blank" rel="noreferrer"><FaLinkedin aria-hidden="true" />LinkedIn</a></div></section>
                 </div>
             </footer>
         </div>
