@@ -14,6 +14,11 @@
 - Hosting de producción (`tecnofusion-dev`): cabeceras CSP, HSTS, X-Frame-Options DENY, nosniff y Referrer-Policy.
 - Cloud Functions `getProjects` (60/min) y `addProject` (10/min): límite de pedidos por IP en memoria, responde 429 con Retry-After.
 
+## [1.1.8] - 2027-01-01
+
+### Changed
+- Íconos en los datos de contacto y en el botón de enviar.
+
 ## [1.1.7] - 2026-12-31
 
 ### Fixed
